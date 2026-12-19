@@ -86,7 +86,7 @@ a:focus-visible, button:focus-visible {
   color: var(--muted);
   font-size: .9rem;
 }
-.profile-links svg { flex: none; fill: currentColor; }
+.profile-links svg { flex: none; color: var(--text); fill: currentColor; }
 .profile-links a:hover { background: var(--surface); color: var(--accent); }
 
 main { grid-area: main; }
