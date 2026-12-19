@@ -150,6 +150,9 @@ li p, .papers li > a { font-size: .94rem; }
 .citation-status { color: var(--muted); font-size: .9rem; }
 .citation-status:empty { margin-top: 0; }
 
+.project-section + .project-section { margin-top: 2rem; }
+.project-section h2 { margin: 0 0 .85rem; font-size: 1.3rem; }
+
 .education-entry h2 { margin: 0; font-size: 1.25rem; }
 .education-entry .meta { font-size: .94rem; margin-bottom: .85rem; }
 
