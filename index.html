@@ -4,71 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Publications and software projects by Lokesh Venkatachalam, focused on parallel graph algorithms and GPU computing.">
-  <title>Lokesh Venkatachalam | Research and software</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font: 100%/1.65 system-ui, sans-serif;
-      color: #242a32;
-      background: #fff;
-      --muted: #505966;
-      --line: #dde2e8;
-      --link: #235891;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    a { color: var(--link); text-underline-offset: .2em; }
-    a:hover { text-decoration-thickness: .15em; }
-    a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-    .wrap { width: min(65rem, 100% - 3rem); margin-inline: auto; }
-    .masthead { border-bottom: 1px solid var(--line); }
-    .masthead .wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: .5rem 1.5rem;
-      padding-block: 1.05rem;
-    }
-    .site-name { color: inherit; font-weight: 650; text-decoration: none; }
-    .masthead nav, .profile-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
-    .masthead nav a { color: var(--muted); font-size: .94rem; }
-    .layout {
-      display: grid;
-      grid-template-columns: 13rem minmax(0, 1fr);
-      column-gap: clamp(2rem, 6vw, 5.5rem);
-      padding-block: clamp(2rem, 6vw, 4.5rem);
-    }
-    .profile { align-self: start; border-top: 3px solid var(--link); padding-top: 1rem; }
-    .profile h2 { margin: 0; font-size: 1.15rem; }
-    .profile p { margin: .4rem 0 .8rem; color: var(--muted); }
-    .profile-links { font-size: .9rem; }
-    h1, main h2 { font-family: Georgia, serif; line-height: 1.15; font-weight: 500; }
-    h1 { font-size: clamp(2.25rem, 5vw, 3rem); margin: 0; }
-    main h2 { font-size: 1.8rem; margin: 0 0 1.15rem; }
-    h3 { font-size: 1rem; line-height: 1.5; margin: 0; }
-    p { margin: .35rem 0 0; }
-    .bio p { max-width: 38rem; margin-top: .8rem; }
-    main section + section { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.6rem; }
-    ul { list-style: none; margin: 0; padding: 0; }
-    li + li { margin-top: 1.25rem; }
-    li p, .papers li > a { font-size: .94rem; }
-    .venue { color: var(--muted); }
-    @media (max-width: 42rem) {
-      .wrap { width: calc(100% - 2rem); }
-      .layout { grid-template-columns: 1fr; row-gap: 2rem; }
-      .profile { border-top: 0; border-bottom: 1px solid var(--line); padding: 0 0 1.25rem; }
-    }
-  </style>
+  <title>About | Lokesh Venkatachalam</title>
+  <link rel="stylesheet" href="/site.css">
 </head>
 <body>
   <header class="masthead">
     <div class="wrap">
-      <a class="site-name" href="./">Lokesh Venkatachalam</a>
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
       <nav aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#publications">Publications</a>
-        <a href="#projects">Projects</a>
+        <a href="/" aria-current="page">About</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
       </nav>
     </div>
   </header>
@@ -85,30 +31,6 @@
       <section class="bio" id="about">
         <h1>About me</h1>
         <p>I work on parallel algorithms for large and changing graphs. My research includes computational models for large-scale graph processing and algorithms that update centrality scores as a graph changes.</p>
-      </section>
-      <section id="publications">
-        <h2>Publications</h2>
-        <ul class="papers">
-          <li>
-            <h3><a href="https://doi.org/10.1145/3750720.3757291">PHEM: A Computational Model for Designing Parallel Algorithms for Very Large Graphs</a></h3>
-            <p class="venue">ICPP Workshops · 2025</p>
-            <p><strong>Lokesh Venkatachalam</strong>, Kishore Kothapalli, Abhijit Sahu, G. Ramakrishna, Dip Sankar Banerjee, Balavarun Pedapudi, Aditya Harikrish, and Aditya S. P. V. M. Andaluri</p>
-          </li>
-          <li>
-            <h3><a href="https://doi.org/10.1145/3754598.3754663">Efficient Parallel Algorithms for Dynamic Percolation Centrality</a></h3>
-            <p class="venue">ICPP · 2025</p>
-            <p>Prajjwal Nijhara, <strong>Lokesh Venkatachalam</strong>, Agam Harpreet Singh, Athreya Chandramouli, Sayantan Jana, Kishore Kothapalli, and Dip Sankar Banerjee</p>
-            <a href="https://github.com/LokeshVenkatachalam/dynamic-percolation-centrality">Source code</a>
-          </li>
-        </ul>
-      </section>
-      <section id="projects">
-        <h2>Selected projects</h2>
-        <ul class="projects">
-          <li><h3><a href="https://github.com/LokeshVenkatachalam/TinyRDBMS">TinyRDBMS</a></h3><p>A small relational database system.</p></li>
-          <li><h3><a href="https://github.com/LokeshVenkatachalam/Strongly-Connected-Components-Analysis">Strongly Connected Components Analysis</a></h3><p>Analysis of strongly connected components in directed graphs.</p></li>
-          <li><h3><a href="https://github.com/LokeshVenkatachalam/PageRank-Het">PageRank-Het</a></h3><p>A CUDA-based PageRank implementation for link analysis.</p></li>
-        </ul>
       </section>
     </main>
   </div>
