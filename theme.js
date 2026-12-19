@@ -1,7 +1,6 @@
 (() => {
   const root = document.documentElement;
   const storageKey = "site-theme";
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
   try {
     const saved = localStorage.getItem(storageKey);
@@ -15,7 +14,7 @@
     const buttons = controls.querySelectorAll("button");
 
     function updateButtons() {
-      const active = root.dataset.theme || (systemTheme.matches ? "dark" : "light");
+      const active = root.dataset.theme || "dark";
       for (const button of buttons) {
         button.setAttribute("aria-pressed", button.dataset.themeChoice === active);
       }
@@ -34,7 +33,6 @@
       });
     }
 
-    systemTheme.addEventListener("change", updateButtons);
     updateButtons();
     controls.hidden = false;
   });

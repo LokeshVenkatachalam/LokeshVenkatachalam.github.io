@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --background: light-dark(#ffffff, #111111);
   --text: light-dark(#20242a, #f1f1f1);
   --muted: light-dark(#505864, #b2b6bf);
@@ -9,7 +9,6 @@
   font: 100%/1.65 system-ui, sans-serif;
 }
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--text); }
@@ -110,11 +109,14 @@ li p, .papers li > a { font-size: .94rem; }
 .education-entry h2 { margin: 0; font-size: 1.25rem; }
 .education-entry .meta { font-size: .94rem; margin-bottom: .85rem; }
 
-@media (max-width: 42rem) {
-  .wrap { width: calc(100% - 2rem); }
+@media (max-width: 54rem) {
   .masthead .wrap { gap: .6rem .75rem; }
   .site-nav { order: 1; width: 100%; margin-inline-start: -.45rem; }
   .site-nav a { padding-inline: .45rem; }
+}
+
+@media (max-width: 42rem) {
+  .wrap { width: calc(100% - 2rem); }
   .layout {
     grid-template-areas: "main" "profile";
     grid-template-columns: minmax(0, 1fr);
