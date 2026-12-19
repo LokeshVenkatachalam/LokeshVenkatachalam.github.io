@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Publications and software projects by Lokesh Venkatachalam, focused on parallel graph algorithms and GPU computing.">
+  <meta name="description" content="Research publications by Lokesh Venkatachalam on GPU computing, parallel graph algorithms, and dynamic graph analytics.">
   <title>Publications | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/publications/">
   <meta name="color-scheme" content="dark">
   <script src="/theme.js"></script>
+  <script src="/citations.js" defer></script>
   <link rel="stylesheet" href="/site.css">
 </head>
 <body>
@@ -35,15 +37,58 @@
             <h3><a href="https://doi.org/10.1145/3750720.3757291">PHEM: A Computational Model for Designing Parallel Algorithms for Very Large Graphs</a></h3>
             <p class="venue">ICPP Workshops · 2025</p>
             <p><strong>Lokesh Venkatachalam</strong>, Kishore Kothapalli, Abhijit Sahu, G. Ramakrishna, Dip Sankar Banerjee, Balavarun Pedapudi, Aditya Harikrish, and Aditya S. P. V. M. Andaluri</p>
+            <div class="paper-actions">
+              <button class="paper-action" type="button" data-citation="cite-phem" aria-haspopup="dialog" aria-label="Cite PHEM" hidden>Cite</button>
+              <a class="paper-action" href="https://doi.org/10.1145/3750720.3757291" aria-label="DOI for PHEM">DOI</a>
+              <a class="paper-action" href="https://dl.acm.org/doi/10.1145/3750720.3757291" aria-label="Publisher URL for PHEM">URL</a>
+            </div>
+            <template id="cite-phem">
+@inproceedings{venkatachalam2025phem,
+  title = {{PHEM}: A Computational Model for Designing Parallel Algorithms for Very Large Graphs},
+  author = {Venkatachalam, Lokesh and Kothapalli, Kishore and Sahu, Abhijit and Ramakrishna, Gadhamsetty and Banerjee, Dip Sankar and Pedapudi, Balavarun and Harikrish, Aditya and Andaluri, Aditya S. P. V. M.},
+  booktitle = {Workshop Proceedings of the 54th International Conference on Parallel Processing},
+  year = {2025},
+  pages = {95--103},
+  publisher = {ACM},
+  doi = {10.1145/3750720.3757291}
+}
+            </template>
           </li>
           <li>
             <h3><a href="https://doi.org/10.1145/3754598.3754663">Efficient Parallel Algorithms for Dynamic Percolation Centrality</a></h3>
             <p class="venue">ICPP · 2025</p>
             <p>Prajjwal Nijhara, <strong>Lokesh Venkatachalam</strong>, Agam Harpreet Singh, Athreya Chandramouli, Sayantan Jana, Kishore Kothapalli, and Dip Sankar Banerjee</p>
-            <a href="https://github.com/LokeshVenkatachalam/dynamic-percolation-centrality">Source code</a>
+            <div class="paper-actions">
+              <button class="paper-action" type="button" data-citation="cite-percolation" aria-haspopup="dialog" aria-label="Cite Dynamic Percolation Centrality" hidden>Cite</button>
+              <a class="paper-action" href="https://doi.org/10.1145/3754598.3754663" aria-label="DOI for Dynamic Percolation Centrality">DOI</a>
+              <a class="paper-action" href="https://dl.acm.org/doi/10.1145/3754598.3754663" aria-label="Publisher URL for Dynamic Percolation Centrality">URL</a>
+            </div>
+            <template id="cite-percolation">
+@inproceedings{nijhara2025percolation,
+  title = {Efficient Parallel Algorithms for Dynamic Percolation Centrality},
+  author = {Nijhara, Prajjwal and Venkatachalam, Lokesh and Singh, Agam Harpreet and Chandramouli, Athreya and Jana, Sayantan and Kothapalli, Kishore and Banerjee, Dip Sankar},
+  booktitle = {Proceedings of the 54th International Conference on Parallel Processing},
+  year = {2025},
+  pages = {309--319},
+  publisher = {ACM},
+  doi = {10.1145/3754598.3754663}
+}
+            </template>
+            <a class="source-link" href="https://github.com/LokeshVenkatachalam/dynamic-percolation-centrality">Source code</a>
           </li>
         </ul>
       </section>
+      <dialog class="citation-dialog" aria-labelledby="citation-heading">
+        <h2 id="citation-heading">BibTeX citation</h2>
+        <pre tabindex="0"><code></code></pre>
+        <div class="paper-actions">
+          <button class="paper-action" type="button" data-copy-citation>Copy BibTeX</button>
+          <form method="dialog">
+            <button class="paper-action" type="submit">Close</button>
+          </form>
+        </div>
+        <p class="citation-status" role="status"></p>
+      </dialog>
     </main>
     <aside class="profile" aria-label="Research profile">
       <img class="portrait" src="/portrait.jpg" width="360" height="360" alt="Portrait of Lokesh Venkatachalam">
