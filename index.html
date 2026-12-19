@@ -6,48 +6,36 @@
   <meta name="description" content="Publications and software projects by Lokesh Venkatachalam, focused on parallel graph algorithms and GPU computing.">
   <title>Lokesh Venkatachalam | Research and software</title>
   <style>
-    :root { color-scheme: light; font: 100%/1.6 system-ui, sans-serif; color: #182b2a; background: #f7f8f3; }
+    :root { color-scheme: light; font: 100%/1.65 system-ui, sans-serif; color: #202124; background: #fff; }
     * { box-sizing: border-box; }
-    body { margin: 0; }
-    .wrap { width: min(68rem, 100% - 3rem); margin: auto; }
-    header { background: #132f2e; color: #fff; }
-    nav { display: flex; flex-wrap: wrap; gap: 1.5rem; padding-block: 1.25rem; border-bottom: 1px solid #526966; }
-    a { color: #176358; text-underline-offset: .22em; }
-    a:hover { text-decoration-thickness: .15em; }
+    body { width: min(42rem, 100% - 3rem); margin: clamp(2.5rem, 8vw, 6rem) auto; }
+    a { color: #174f93; text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .13em; }
     a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-    header a { color: #d0f3df; }
-    .intro { padding-block: clamp(3rem, 8vw, 7rem); }
-    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.1; margin: 0; }
-    h1 { font-size: clamp(2.75rem, 8vw, 6rem); letter-spacing: -.055em; }
-    h2 { font-size: clamp(2rem, 5vw, 3.25rem); margin-bottom: 1.5rem; }
-    .intro p { font-size: clamp(1.15rem, 3vw, 1.5rem); color: #cce1d6; max-width: 35rem; margin-bottom: 0; }
-    section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-    section + section { border-top: 1px solid #cbd5cd; }
-    .papers, .projects { list-style: none; padding: 0; margin: 0; }
-    .papers li { padding: 1.25rem 0; border-top: 1px solid #cbd5cd; }
-    h3 { margin: 0 0 .4rem; font-size: 1.15rem; line-height: 1.35; }
-    p { margin: .35rem 0; }
-    .venue { color: #49615c; }
-    .projects { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-    .projects li { border: 1px solid #cbd5cd; background: #fff; padding: 1.25rem; border-radius: .5rem; }
-    footer { border-top: 1px solid #cbd5cd; padding-block: 1.5rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); line-height: 1.15; letter-spacing: -.04em; }
+    header p { margin-top: .65rem; color: #4e535b; }
+    .profiles { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .7rem; }
+    section { margin-top: 2.5rem; padding-top: 1.35rem; border-top: 1px solid #dedfe2; }
+    h2 { font-size: 1.3rem; margin-bottom: 1rem; }
+    h3 { font-size: 1rem; line-height: 1.45; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li + li { margin-top: 1.15rem; }
+    li p { margin-top: .2rem; }
+    .papers p, .projects p, .profiles, .papers li > a { font-size: .925rem; }
+    .venue { color: #4e535b; }
   </style>
 </head>
 <body>
   <header>
-    <div class="wrap">
-      <nav aria-label="Main navigation">
-        <a href="#publications">Publications</a>
-        <a href="#projects">Projects</a>
-        <a href="https://github.com/LokeshVenkatachalam">GitHub</a>
-      </nav>
-      <div class="intro">
-        <h1>Lokesh Venkatachalam</h1>
-        <p>I work on parallel graph algorithms, GPU computing, and systems software.</p>
-      </div>
-    </div>
+    <h1>Lokesh Venkatachalam</h1>
+    <p>Parallel graph algorithms, GPU computing, and systems software.</p>
+    <nav class="profiles" aria-label="Profiles">
+      <a href="https://github.com/LokeshVenkatachalam">GitHub</a>
+      <a href="https://orcid.org/0009-0009-6739-0377">ORCID</a>
+    </nav>
   </header>
-  <main class="wrap">
+  <main>
     <section id="publications">
       <h2>Publications</h2>
       <ul class="papers">
@@ -73,8 +61,5 @@
       </ul>
     </section>
   </main>
-  <footer>
-    <div class="wrap"><a href="https://orcid.org/0009-0009-6739-0377">ORCID</a></div>
-  </footer>
 </body>
 </html>
