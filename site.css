@@ -100,6 +100,14 @@ h1 {
 h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
 p { margin: .35rem 0 0; }
 .bio p { max-width: 39rem; margin-top: 1rem; }
+.bio h2 { margin: 1.9rem 0 0; font-size: 1.25rem; line-height: 1.35; }
+.bio-achievements {
+  max-width: 39rem;
+  margin: .85rem 0 0;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.bio-achievements li + li { margin-top: .55rem; }
 .bio a, .papers li > a { font-weight: 600; }
 main a:hover { background: var(--selected); }
 ul { list-style: none; margin: 0; padding: 0; }
