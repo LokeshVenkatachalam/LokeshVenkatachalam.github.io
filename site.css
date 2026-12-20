@@ -87,6 +87,7 @@ a:focus-visible, button:focus-visible {
   font-size: .9rem;
 }
 .profile-links svg { flex: none; color: var(--text); fill: currentColor; }
+.profile-links .alphaxiv-icon { color: light-dark(#9a2036, #e8788d); }
 .profile-links a:hover { background: var(--surface); color: var(--accent); }
 
 main { grid-area: main; }
