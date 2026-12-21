@@ -1,16 +1,25 @@
-.compiler-project {
-  --stage-rule: light-dark(#bdccd5, #49627c);
-  --stage-front: light-dark(#eaf2ef, #1d3836);
-  --stage-middle: light-dark(#edf0f9, #27354e);
-  --stage-back: light-dark(#f3edf7, #382a48);
-  --stage-native: light-dark(#f6efdb, #3c3323);
+.learning-page {
+  --paper: light-dark(#ffffff, #101010);
+  --ink: light-dark(#141414, #f3f3f3);
+  --quiet: light-dark(#555555, #bbbbbb);
+  --rule: light-dark(#d1d1d1, #3d3d3d);
+  --wash: light-dark(#eeeeee, #212121);
+  --card: light-dark(#f7f7f7, #191919);
+  --accent: var(--ink);
+  --text: var(--ink);
+  --muted: var(--quiet);
+  --teal: var(--ink);
+  --plum: var(--quiet);
+  --selected: var(--wash);
+  --surface: var(--wash);
 }
+.learning-page .compiler-project .article-heading h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
 .compiler-project .compiler-jump {
-  margin-top: 1.05rem;
-  padding-bottom: .85rem;
+  margin-top: .8rem;
+  padding-bottom: .7rem;
   border-bottom: 1px solid var(--rule);
 }
-.compiler-content { max-width: 66rem; padding-top: 1.5rem; }
+.compiler-content { max-width: 62rem; padding-top: 1.15rem; }
 .compiler-content > section { margin-top: 1.75rem; }
 .compiler-content > section:first-child { margin-top: 0; }
 .compiler-content .stage-flow {
@@ -26,13 +35,15 @@
   min-width: 0;
   margin: 0;
   padding: .8rem;
-  border: 1px solid var(--stage-rule);
-  border-radius: .55rem;
-  background: var(--stage-front);
+  border: 1px solid var(--rule);
+  border-radius: .4rem;
+  background: var(--card);
 }
-.compiler-content .stage-flow > li:nth-child(3) { background: var(--stage-middle); }
-.compiler-content .stage-flow > li:nth-child(4) { background: var(--stage-back); }
-.compiler-content .stage-flow > li:last-child { background: var(--stage-native); }
+.compiler-content .stage-flow > li:nth-child(4) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
 .compiler-content .stage-flow > li:not(:last-child)::after {
   content: "→";
   position: absolute;
@@ -53,10 +64,12 @@
 }
 .compiler-results dt { font-weight: 650; }
 .compiler-results dd { margin: 0; }
+.compiler-content .branch-notes { margin-top: .8rem; }
+.compiler-content .branch-notes li + li { margin-top: .3rem; }
 .compiler-content .assignment { margin: 0; padding: .65rem 0; }
-.compiler-content .assignment div { max-width: 49rem; }
 .compiler-content .recording { margin-top: .9rem; }
-.compiler-content .compiler-credits a { text-decoration: underline; text-underline-offset: .15em; }
+.compiler-content .recording video { background: #080808; }
+.compiler-content a { text-decoration: underline; text-underline-offset: .15em; }
 
 @media (max-width: 51rem) {
   .compiler-content .stage-flow { grid-template-columns: minmax(0, 1fr); gap: .85rem; }

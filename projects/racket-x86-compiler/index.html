@@ -39,138 +39,122 @@
     <article class="compiler-project">
       <header class="article-heading">
         <h1>Racket to x86-64 Compiler</h1>
-        <p class="lede">Six assignments from an IIIT Hyderabad compilers course, from recursive list programs to native code with heap-allocated vectors.</p>
         <nav class="compiler-jump jump-links" aria-label="On this page">
-          <a href="#results">Test results</a>
+          <a href="#optimisations">Optimisations</a>
+          <a href="#results">Tests</a>
           <a href="#pipeline">Pipeline</a>
           <a href="#coursework">Assignments</a>
-          <a href="#sample">Sample run</a>
-          <a href="#sources">Sources and credits</a>
+          <a href="#sample">Demo</a>
         </nav>
       </header>
       <div class="article-copy compiler-content">
+        <section id="optimisations">
+          <h2>Optimisations</h2>
+          <ul>
+            <li><strong>Register allocation.</strong> Graph colouring gives values registers when possible and spills the rest to the stack. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/compiler.rkt#L1383">Allocator</a></li>
+            <li><strong>Move removal.</strong> The x86 patcher drops copies such as <code>movq %rax, %rax</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/compiler.rkt#L683">Patcher</a></li>
+            <li><strong>Local cleanup.</strong> Control lowering selects the branch for literal booleans and drops unused pure expressions. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/compiler.rkt#L374-L428">Control lowering</a></li>
+          </ul>
+          <p>One copy-chain test went from <strong>7 to 4 instructions</strong> in the start block and from <strong>4 to 0 local stack accesses</strong>. Both versions returned <code>42</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/182894b/compiler.rkt#L224-L239">Stack homes</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/e731662/compiler.rkt#L575-L660">Register allocation</a></p>
+          <details class="branch-notes">
+            <summary>Branches checked</summary>
+            <ul>
+              <li>Vector and loop pipelines enable allocation and patching. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/tree/0f947fd"><code>master</code></a></li>
+              <li>The integer pipeline enables both passes and ends at patching. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/2f67b85/compiler.rkt#L727"><code>Assignment-4</code></a></li>
+              <li>The default conditional pipeline ends at instruction selection. All 31 fixtures from the alternate integer pipeline matched in a separate native run. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/a0ecb7e/compiler.rkt#L855"><code>till-4.4</code> pass list</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/a0ecb7e/DebugL1Compiler.rkt#L897-L911">Alternate allocator</a></li>
+              <li>The initial branch contains a README and ignore file. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/tree/51773a9"><code>main</code></a></li>
+            </ul>
+            <p>The private archive has one branch. The Classroom mirror adds a feedback snapshot with placeholder renaming.</p>
+            <p><code>atomic-optimization</code> encodes operands. General constant folding and the <code>optimize</code> switch are unwired.</p>
+          </details>
+        </section>
+
         <section id="results">
-          <h2>Which compiler works?</h2>
+          <h2>What runs</h2>
           <dl class="compiler-results">
             <div>
-              <dt>Public Racket-x86-compiler</dt>
-              <dd><strong>Passes the stock suite.</strong> At <code>0f947fd</code>, <code>make test</code> passed 273 interpreter checks and all seven native vector tests. The separate public loop backend also passed nine selected native runs.</dd>
+              <dt>Public compiler</dt>
+              <dd>273 interpreter checks, seven native vector tests, and nine selected loop runs passed. An 800-iteration allocation test gave the wrong native result.</dd>
             </div>
             <div>
-              <dt>Repeated vector allocation</dt>
-              <dd>The 10-iteration control returned <code>42</code> in the interpreter and native code. At 800 iterations, the interpreter still returned <code>42</code> and the native runs produced incorrect results.</dd>
-            </div>
-            <div>
-              <dt>Private Compilers archive</dt>
-              <dd><strong>The stock suite stops at a missing module.</strong> <code>make test</code> fails while loading <code>random_g.rkt</code>. A separate import of its vector <code>compiler.rkt</code> reaches an unbound <code>locals-types-Var</code> reference. Its eight configured vector passes end at liveness.</dd>
-            </div>
-            <div>
-              <dt>Private loop compiler</dt>
-              <dd><strong>Compiles and runs a native loop.</strong> The separate 11-pass <code>LwhileCompile.rkt</code> compiled a program that sums 1 through 6 and doubles the sum. The linked x86-64 code returned <code>42</code>, matching the interpreter.</dd>
+              <dt>Private archive</dt>
+              <dd>The native loop returned <code>42</code>. The vector runner fails on missing <code>random_g.rkt</code>. Loading the vector compiler fails on undefined <code>locals-types-Var</code>.</dd>
             </div>
           </dl>
-          <p>These are snapshots of the same team project. I ran Racket 8.16 and Zig’s GCC-compatible C driver on Ubuntu under WSL. The historical assignment checks used the installed graph library through an entry point that skips its matrix module. A C driver printed the return value for the historical native checks and the private loop check.</p>
+          <details>
+            <summary>Test setup</summary>
+            <p>Racket 8.16 and Zig’s GCC-compatible driver on Ubuntu under WSL. Historical checks skipped the graph library’s unused matrix module. A C driver printed the native return values for those checks and the private loop.</p>
+          </details>
         </section>
 
         <section id="pipeline">
-          <h2>From Racket to a running program</h2>
+          <h2>Compiler flow</h2>
           <ol class="stage-flow" role="list">
-            <li><strong>Racket source</strong><span>Check types on the source program, including vector element types and indices.</span></li>
-            <li><strong>Simpler expressions</strong><span>Rename bindings, expose heap allocation, and give nested operands temporary names.</span></li>
-            <li><strong>Basic blocks</strong><span>Make control flow explicit, then select x86 instructions for each block.</span></li>
-            <li><strong>Registers and stack</strong><span>Track live values, allocate registers and spill slots, and repair illegal operands.</span></li>
-            <li><strong>Native executable</strong><span>Write the x86-64 entry and exit code, link with the C runtime, and run.</span></li>
+            <li><strong>Racket source</strong><span>Check types</span></li>
+            <li><strong>Lower expressions</strong><span>Names, heap, branches</span></li>
+            <li><strong>Select x86</strong><span>Emit instructions</span></li>
+            <li><strong>Optimise and patch</strong><span>Registers, spills, moves</span></li>
+            <li><strong>Run</strong><span>Link the C runtime</span></li>
           </ol>
-          <p>For a vector, the compiler exposes three operations before selecting instructions. It checks the remaining heap space, allocates a header and element slots, then writes the values into those slots. The C runtime provides heap setup and garbage collection.</p>
         </section>
 
 <section id="coursework">
   <h2>Assignments</h2>
   <details class="assignment">
     <summary>1. Racket list exercises</summary>
-    <p>The coursework starts with the first 25 <cite>Ninety-Nine Lisp Problems</cite>. The archive includes recursive list operations and run-length encoding, which counts consecutive repeats.</p>
-    <p>In the checked example, <code>(encode '(red red blue blue blue))</code> returns <code>((2 red) (3 blue))</code>.</p>
-    <p>All 312 bundled RackUnit checks passed. Six additional seeded checks passed for the random-sampling, lottery, and permutation exercises.</p>
+    <p>Recursive list operations and run-length encoding. <code>(encode '(red red blue blue blue))</code> returns <code>((2 red) (3 blue))</code>. All 312 bundled tests passed.</p>
   </details>
   <details class="assignment">
     <summary>2. Names and evaluation order</summary>
-    <p>The first <code>Lvar</code> compiler passes give each binding a unique name, lift nested operands into temporary variables, and turn nested expressions into a sequence of assignments and a return. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/tree/master/Documentation/Assignment-2">Assignment notes</a></p>
-    <p>For example, <code>(let ([x 2]) (+ x (let ([x 5]) x)))</code> keeps the two bindings distinct and evaluates to <code>7</code>.</p>
-    <p>The early archive-linked checkpoint passed 18 checks with renaming enabled. The completed checkpoint passed 240 intermediate checks across 20 fixtures. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/b1c8abc1779fd71edef228142ef59bb5fd278195">Completed front-end checkpoint</a></p>
+    <p>Rename bindings, lift nested operands, and lay out control flow. <code>(let ([x 2]) (+ x (let ([x 5]) x)))</code> returns <code>7</code>. The completed checkpoint passed 240 checks. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/b1c8abc1779fd71edef228142ef59bb5fd278195">Checkpoint</a></p>
   </details>
   <details class="assignment">
     <summary>3. Instructions and stack slots</summary>
-    <p>Instruction selection translates arithmetic and reads into x86-64 operations. This checkpoint puts variables in stack slots, repairs unsupported operand combinations, and adds function entry and exit code. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/182894b">Assignment checkpoint</a></p>
-    <p>For example, adding two stack values uses a scratch register because x86-64 <code>addq</code> accepts at most one memory operand.</p>
-    <p>A later Assignment 3 checkpoint passed 930 intermediate checks. Its native run of <code>(let ([a 15]) (let ([b 27]) (+ a b)))</code> returned <code>42</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/e731662b3c8d763c3d135c70f84d123195f76d41">Tested checkpoint</a></p>
+    <p>Select x86, assign stack slots, and repair illegal operands. Adding two stack values uses a scratch register. The later checkpoint passed 930 checks and returned <code>42</code> for a native <code>15 + 27</code> sample. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/e731662b3c8d763c3d135c70f84d123195f76d41">Tested checkpoint</a></p>
   </details>
   <details class="assignment">
     <summary>4. Register allocation</summary>
-    <p>The compiler scans instructions backward to find values still needed, builds a graph of values that need different storage, and assigns registers. It spills values to the stack when no suitable register is free. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/Documentation/Assignment-4/README.md">Register allocation notes</a></p>
-    <p>For example, in <code>(let ([x (read)]) (+ x (read)))</code>, the first input must survive the second call.</p>
+    <p>Use liveness and graph colouring to assign registers. In <code>(let ([x (read)]) (+ x (read)))</code>, the first input must survive the second call. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/Documentation/Assignment-4/README.md">Notes</a></p>
   </details>
   <details class="assignment">
     <summary>5. Branches and mutable loops</summary>
-    <p>The <code>Lif</code> checkpoint lowers conditionals to labeled blocks and rewrites <code>and</code> and <code>or</code> as short-circuiting branches. The <code>Lwhile</code> follow-up adds <code>set!</code> and loops. Liveness analysis follows the jumps and revisits blocks until the sets of needed values stop changing. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/029dbd4">Conditionals checkpoint</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/ea5a637">Loops checkpoint</a></p>
-    <p>For example, <code>(if (and #f (&lt; (read) 3)) 0 42)</code> returns <code>42</code> without reading input. The private loop compiler also compiled the following sample, which sums 1 through 6 and returns double that sum.</p>
-    <pre tabindex="0"><code>(let ([i 1])
-  (let ([sum 0])
-    (begin
-      (while (&lt; i 7)
-        (begin (set! sum (+ sum i))
-               (set! i (+ i 1))))
-      (+ sum sum))))</code></pre>
-    <p>The historical conditional suite passed 567 intermediate checks across 23 fixtures, and a native conditional sample returned <code>42</code>. The later loop suite passed 2,002 intermediate checks across 93 fixtures.</p>
+    <p>Lower short-circuit branches, <code>set!</code>, and loops. The native loop sample sums 1 through 6 and doubles it to <code>42</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/029dbd4">Branches</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/ea5a637">Loops</a></p>
   </details>
   <details class="assignment">
     <summary>6. Vectors and heap allocation</summary>
-    <p>Vector construction becomes a heap-space check, a possible garbage collection call, and a series of slot writes. The public backend also selects instructions for slot access, allocates registers, and emits assembly that links with the C runtime. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/compiler.rkt#L1463-L1474">Public pass list</a></p>
-    <p>A repository fixture stores <code>20</code> and <code>22</code> in a vector and adds the two slots to produce <code>42</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/tests/vectors_test_2.rkt">Vector fixture</a></p>
+    <p>Check heap space and emit vector loads and stores. The native demo adds the two elements of <code>#(20 22)</code> to return <code>42</code>. <a href="#sample">Demo</a></p>
   </details>
 </section>
 
         <section id="sample">
-          <h2>Sample run</h2>
-          <p>This public fixture builds a two-element vector and adds its values. The heap object takes 24 bytes, with an eight-byte header and two eight-byte slots.</p>
-          <pre tabindex="0"><code>(let ([v (vector 20 22)])
-  (+ (vector-ref v 0) (vector-ref v 1)))</code></pre>
-          <p>The assembly loads the slots at offsets 8 and 16 and adds them in <code>%rax</code>. The executable returned <strong>42</strong> as its process exit status. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fdbcd71c2fec09c4b0786a10c913b04e4e4/tests/vectors_test_2.rkt">Sample source</a></p>
+          <h2>Demo</h2>
           <figure class="recording" id="compiler-recording">
             <video controls playsinline preload="metadata" width="1280" height="720" poster="./compiler-demo.png" aria-label="Recorded Racket compiler run">
               <source src="./compiler-demo.mp4" type="video/mp4">
               <track kind="captions" src="./compiler-demo.vtt" srclang="en" label="English">
               <p><a href="./compiler-demo.mp4">Download the compiler demo video</a></p>
             </video>
-            <figcaption>Terminal transcript from the verified Linux x86-64 run on Ubuntu under WSL. <a href="./compiler-demo.mp4">Download MP4</a></figcaption>
+            <figcaption>The compiled vector sample adds <code>20</code> and <code>22</code> and returns <code>42</code>. <a href="./compiler-demo.mp4">Download MP4</a></figcaption>
           </figure>
           <details>
-            <summary>Show the commands and assembly</summary>
-            <p>From the public repo root on Linux x86-64, build the runtime and run the test suite. The suite leaves the generated executable in <code>tests/</code>.</p>
+            <summary>Source and commands</summary>
+            <pre tabindex="0"><code>(let ([v (vector 20 22)])
+  (+ (vector-ref v 0) (vector-ref v 1)))</code></pre>
             <pre tabindex="0"><code>raco pkg install --auto graph-lib rackunit-lib
 make test
 status=0
 ./tests/vectors_test_2.out || status=$?
 printf 'Process exit status: %s\n' "$status"</code></pre>
-            <p>The generated instructions below store the two values and read them back for the addition. The full assembly also contains a heap-space check and a call to <code>collect</code> on the slow path.</p>
-            <pre tabindex="0"><code>movq   %rbx, 8(%r11)
-movq   %rcx, %r11
-movq   %r12, 16(%r11)
-movq   %rcx, %r11
-movq   8(%r11), %rdx
-movq   %rcx, %r11
-movq   16(%r11), %rcx
-movq   %rdx, %rax
-addq   %rcx, %rax</code></pre>
+            <p>The vector uses 24 bytes. Its two elements sit at offsets 8 and 16. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/tests/vectors_test_2.rkt">Sample source</a></p>
           </details>
         </section>
 
         <section id="sources" class="compiler-credits">
           <h2>Sources and credits</h2>
           <ul>
-            <li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">Public compiler repository</a> and its <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fdbcd71c2fec09c4b0786a10c913b04e4e4/compiler.rkt#L1414">pass table</a>, <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fdbcd71c2fec09c4b0786a10c913b04e4e4/run-tests.rkt#L50">vector test runner</a>, and <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fdbcd71c2fec09c4b0786a10c913b04e4e4/runtime.c">C runtime</a>.</li>
-            <li><a href="https://github.com/LokeshVenkatachalam/Compilers">Private course archive</a>. GitHub access is required.</li>
-            <li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a> and <a href="https://github.com/harsha20032020">Nemani Harsha Vardhan</a> developed the team compiler.</li>
-            <li>The <a href="https://github.com/IUCompilerCourse/public-student-support-code">IU Compiler Course</a> provided the student support code. Jeremy G. Siek wrote <a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Essentials of Compilation</a>.</li>
+            <li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">Public compiler</a> · <a href="https://github.com/LokeshVenkatachalam/Compilers">Private course archive</a></li>
+            <li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a> and <a href="https://github.com/harsha20032020">Nemani Harsha Vardhan</a></li>
+            <li><a href="https://github.com/IUCompilerCourse/public-student-support-code">IU student support code</a> · Jeremy G. Siek’s <a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Essentials of Compilation</a></li>
           </ul>
         </section>
       </div>

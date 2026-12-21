@@ -12,7 +12,7 @@
   <script>
     const destination = new URL(document.getElementById('new-location').href);
     destination.search = location.search;
-    const anchors = new Map(Object.entries({"#how-it-works": "#pipeline", "#execution-flow": "#pipeline", "#files": "#sources", "#engineering-decisions": "#pipeline", "#known-limits": "#results", "#worked-example": "#sample"}));
+    const anchors = new Map(Object.entries({"#how-it-works": "#pipeline", "#execution-flow": "#pipeline", "#files": "#sources", "#engineering-decisions": "#optimisations", "#known-limits": "#results", "#worked-example": "#sample"}));
     if (anchors.has(location.hash)) destination.hash = anchors.get(location.hash);
     location.replace(destination.href);
   </script>
