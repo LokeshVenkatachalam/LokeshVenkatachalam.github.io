@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Image processing, camera geometry, and object detection notebooks.">
+  <meta name="description" content="These labs show how software replaces a green screen, measures camera perspective, and follows faces across video frames.">
   <meta name="color-scheme" content="dark light">
   <title>Computer Vision | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/computer-vision/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,65 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Computer Vision</h1>
-        <p class="lede">OpenCV scripts capture video and composite green-screen footage. The notebooks build camera projections from checkerboard points, compare classifiers, track faces by rectangle overlap, and convert polygons into YOLO training boxes.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Computer-Vision">Private GitHub repository</a></nav>
+        <p class="lede">These labs show how software replaces a green screen, measures camera perspective, and follows faces across video frames.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Computer Vision">
+        <ul role="list">
+          <li><a href="/learning/computer-vision/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/computer-vision/how-it-works/">How it works</a></li>
+          <li><a href="/learning/computer-vision/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Computer-Vision">Private GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="Track a detected face">
-            <li><strong>Detect.</strong> Convert each frame to grayscale and obtain rectangles from the OpenCV cascade.</li>
-            <li><strong>Match.</strong> Assign the ID of the first prior box with intersection over union (IoU) above 0.5. Otherwise, create an ID.</li>
-            <li><strong>Update.</strong> Draw the boxes and replace the saved associations with this frame&#x27;s results.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>Assignment-0/capture-image.py, video-img.py, img-video.py</code></dt><dd>Capture frames and convert video to and from image sequences.</dd></div>
-            <div><dt><code>Assignment-0/chroma-keying.py</code></dt><dd>HSV masking, morphological cleanup, and compositing.</dd></div>
-            <div><dt><code>Assignment-1/ calibration notebook</code></dt><dd>Checkerboard calibration and projected wireframes.</dd></div>
-            <div><dt><code>Assignment-2/ classification notebook</code></dt><dd>Feature-based, CNN, and transformer classifiers.</dd></div>
-            <div><dt><code>Assignment-3/ detection notebook</code></dt><dd>Cascade detection, IoU tracking, and YOLO training.</dd></div>
-            <div><dt><code>Assignment-4/Q2.ipynb</code></dt><dd>CLIP prompt matching, ResNet classification, and timing.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Test overlap on synthetic rectangles</h2>
-          <p>Shift a 20×20 box right by 4, 10, and 20 pixels.</p>
-          <pre tabindex="0"><code>Candidate corners        IoU     Keep prior ID?
-(14, 10) to (34, 30)     0.667   yes
-(20, 10) to (40, 30)     0.333   no
-(30, 10) to (50, 30)     0.000   no</code></pre>
-          <p>Only the four-pixel shift keeps its ID. At 20 pixels the boxes touch but share zero area.</p>
-          <p class="provenance">Executed the notebook&#x27;s <code>iou</code> function in isolation and applied its strict threshold.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>HSV mask.</strong> Separate hue from brightness when choosing the foreground. <span class="tradeoff">Fixed thresholds can flicker as lighting changes.</span></li>
-            <li><strong>Checkerboard projection.</strong> A wireframe overlay exposes visibly poor calibration. <span class="tradeoff">Forming the normal matrix squares the design matrix&#x27;s condition number.</span></li>
-            <li><strong>IoU association.</strong> A single threshold makes ID changes easy to trace. <span class="tradeoff">Occlusion or fast motion can break a track.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Training and model comparisons require the course data and weights.</li>
-<li><code>ResnetTop_5</code> requests four predictions in the inspected cell.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · How far can the box slide?</summary>
-            <p>A reference box spans (0, 0) to (4, 4). A prediction of the same size spans (2, 0) to (6, 4). Using continuous coordinates, what is their IoU? Would they match at a threshold of 0.5?</p>
-            <ol><li>Sketch the boxes and identify the width and height of their overlap.</li>
-<li>Add the box areas and subtract the overlapping area once to get the union.</li>
-<li>Divide the intersection by the union and compare it with the threshold.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The overlap is 2 × 4 = 8 and the union is 16 + 16 − 8 = 24. The IoU is 1/3, below 0.5, so the boxes do not match at that threshold.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>A face detector draws a box in each image. To follow a face through a video, the tracking lab compares each new box with the boxes from the previous image. When two boxes overlap enough, the tracker keeps the existing label.</p>
+          <p class="reader-next"><a href="/learning/computer-vision/try-it/">How far can a box move? →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

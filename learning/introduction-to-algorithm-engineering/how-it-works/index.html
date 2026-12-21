@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Python sorter splits a file into groups on disk so it can work on smaller sets of numbers at a time. The Spring 2022 coursework also covers matrix multiplication and network algorithms.">
+  <meta name="color-scheme" content="dark light">
+  <title>Introduction to Algorithm Engineering · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/introduction-to-algorithm-engineering/">Introduction to Algorithm Engineering</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">The Python sorter splits a file into groups on disk so it can work on smaller sets of numbers at a time. The Spring 2022 coursework also covers matrix multiplication and network algorithms.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Introduction to Algorithm Engineering">
+        <ul role="list">
+          <li><a href="/learning/introduction-to-algorithm-engineering/">Overview</a></li>
+          <li><a href="/learning/introduction-to-algorithm-engineering/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/introduction-to-algorithm-engineering/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>How file-backed sample sort works</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Pick group boundaries.</strong> Read a random sample from the current part of the file. Sort these numbers to make boundaries called pivots.</li>
+            <li><strong>Group the numbers.</strong> Read the remaining numbers in order. Use <code>bin_Search</code> to compare each one with the pivots and choose its temporary file.</li>
+            <li><strong>Put the groups in order.</strong> Write the groups back with the pivots between them. Repeat for large groups and sort small groups in memory.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Fixed-width records.</strong> An 11-byte header and seven-byte records give direct byte offsets. <span class="tradeoff">Field widths and line endings must match.</span></li>
+            <li><strong>File-backed buckets.</strong> Partitioning streams through files with modest memory. <span class="tradeoff">Bucket writes and copy-back add I/O.</span></li>
+            <li><strong>Transposition and tiling.</strong> Transposition makes column values contiguous. Tiling reuses operand blocks across products. <span class="tradeoff">Transposition rewrites its input. Tile size depends on the workload.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%201/q3/samplesort.py">Assignment/Assignment 1/q3/samplesort.py</a></dt><dd>Fixed-width parsing, pivots, partition, and recursion.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%201/q3/generate_input.py">Assignment/Assignment 1/q3/generate_input.py</a></dt><dd>Synthetic input and record padding.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%202/q1/README.md">Assignment/Assignment 2/q1/README.md</a></dt><dd>Matrix experiment commands and blocking modes.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%202/q1/graph.py">Assignment/Assignment 2/q1/graph.py</a></dt><dd>Archived N = 250 timings include 6.19 s unblocked and 3.51 s with N/4 tiles.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Class%20Notes/Biconnected.md">Class Notes/Biconnected.md</a></dt><dd>Lecture notes for the BCC project.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>Pad the generator&#x27;s count to 11 bytes including its line ending. The sort and transpose overwrite their inputs.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/introduction-to-algorithm-engineering/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="These C and C++ exercises work with lists of numbers, snippets of text, and entries linked in a loop. A separate lab examines how a search tree uses branches to keep values in order.">
+  <meta name="color-scheme" content="dark light">
+  <title>Data Structures and Algorithms 2023 · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/dsa2023/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/dsa2023/">Data Structures and Algorithms 2023</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">These C and C++ exercises work with lists of numbers, snippets of text, and entries linked in a loop. A separate lab examines how a search tree uses branches to keep values in order.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Data Structures and Algorithms 2023">
+        <ul role="list">
+          <li><a href="/learning/dsa2023/">Overview</a></li>
+          <li><a href="/learning/dsa2023/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/dsa2023/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/DSA2023">Private GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>How the array driver works</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Pick an operation.</strong> Read the case type, then pass its numbers or text to the matching helper function.</li>
+            <li><strong>Compare the values.</strong> Count how often each number appears in both lists with <code>intersectionArray</code>. With <code>maxMin</code>, look for numbers larger than everything before them and smaller than everything after.</li>
+            <li><strong>Return the answer.</strong> Return numbers in sorted order or positions counted from zero. Add <code>-1</code> to mark the end.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Dense counts.</strong> The lesser frequency of each key gives a sorted multiset intersection. <span class="tradeoff">The count arrays assume values from 1 to 10,000.</span></li>
+            <li><strong>Prefix extrema.</strong> One summary array and a backward sweep test every position in linear time. <span class="tradeoff">The prefix array takes linear space.</span></li>
+            <li><strong>Self-linked sentinel.</strong> <code>initCLL</code> gives insertion and traversal a stable boundary, even when the list is empty. <span class="tradeoff"><code>Find</code> allocates a replacement node on promotion, which complicates ownership.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><code>assignment1/q2/q2.c</code></dt><dd>Case dispatcher and array/string helpers.</dd></div>
+            <div><dt><code>assignment1/q2/gen_1.cpp</code></dt><dd>Synthetic intersection fixture generator.</dd></div>
+            <div><dt><code>assignment1/q3/functions.h</code></dt><dd>Circular-list types and declarations.</dd></div>
+            <div><dt><code>assignment1/q3/functions.c</code></dt><dd>Sentinel initialization, insertion, search, and traversal.</dd></div>
+            <div><dt><code>assignment1/q3/main.c</code></dt><dd>List driver and operation tags.</dd></div>
+            <div><dt><code>DSA Lab 3(1).md</code></dt><dd>Binary-search-tree lab handout.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>Execution covered the array helpers in isolation.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/dsa2023/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

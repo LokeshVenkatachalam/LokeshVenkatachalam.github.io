@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amigos uses profile details to suggest contacts for new accounts. For people with existing friends, it follows connections in the network. On Linux, build the C program with `make com` and start it with `make run`.">
+  <meta name="color-scheme" content="dark light">
+  <title>Amigos · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/amigos/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/amigos/">Amigos</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">Amigos uses profile details to suggest contacts for new accounts. For people with existing friends, it follows connections in the network. On Linux, build the C program with <code>make com</code> and start it with <code>make run</code>.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Amigos">
+        <ul role="list">
+          <li><a href="/learning/amigos/">Overview</a></li>
+          <li><a href="/learning/amigos/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/amigos/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>Recommendation flow</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Find the current profile.</strong> Each person has a unique user number (UID). <code>recommendFriendsMenu</code> uses that number to find their profile in <code>network-&gt;userList</code>.</li>
+            <li><strong>Score similar profiles.</strong> Give candidates points for details like a shared job or university with <code>CompatiFriend</code>. Rank the totals with <code>countingSort</code>.</li>
+            <li><strong>Explore friends of friends.</strong> Visit friends, then their connections, one layer at a time. This breadth-first search in <code>recommendFriendsExistingUser</code> queues each ID once and suggests people beyond the direct links.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>UID array and AVL adjacency.</strong> Index profiles by UID and keep outgoing links balanced. <span class="tradeoff"><code>findFriend</code> can scan both branches, so lookup may be linear.</span></li>
+            <li><strong>Two ranking methods.</strong> Score profiles before friendships exist and use BFS once they do. <span class="tradeoff">Manual weights and graph proximity are heuristics.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/main.c">main.c</a></dt><dd>Starts authentication, initializes the network, and opens the menu.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.h">utils/amigos.h</a></dt><dd>Declares profiles, the friendship graph, and its containers.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/interface.c">utils/interface.c</a></dt><dd>Routes menu actions.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.c">utils/amigos.c</a></dt><dd>Manages profiles, friendships, recommendations, and Graphviz export.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/friendlist.c">utils/friendlist.c</a></dt><dd>Implements AVL updates and traversal queues.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/tokencounter.c">utils/tokencounter.c</a></dt><dd>Recycles IDs in a min-heap.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>Profiles and links live in memory during the session.</li>
+<li>The score array assumes a fixed range.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/amigos/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

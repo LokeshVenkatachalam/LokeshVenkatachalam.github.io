@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Course notes on sorting, graph algorithms, and performance measurement.">
+  <meta name="description" content="These assignments explore how computers sort large files, multiply tables of numbers, and study networks.">
   <meta name="color-scheme" content="dark light">
   <title>Introduction to Algorithm Engineering | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,64 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Introduction to Algorithm Engineering</h1>
-        <p class="lede">Spring 2022 coursework on file-backed sample sort, tiled matrix multiplication, and graph algorithms including biconnectivity and spanners.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">GitHub repository</a></nav>
+        <p class="lede">These assignments explore how computers sort large files, multiply tables of numbers, and study networks.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Introduction to Algorithm Engineering">
+        <ul role="list">
+          <li><a href="/learning/introduction-to-algorithm-engineering/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/introduction-to-algorithm-engineering/how-it-works/">How it works</a></li>
+          <li><a href="/learning/introduction-to-algorithm-engineering/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="How file-backed sample sort works">
-            <li><strong>Sample pivots.</strong> Seek to random records in the active range and sort their values.</li>
-            <li><strong>Partition to files.</strong> Scan the range and use <code>bin_Search</code> to route non-pivot records into temporary buckets.</li>
-            <li><strong>Rewrite and recurse.</strong> Copy buckets and pivots back in order. Sort small ranges in memory.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%201/q3/samplesort.py">Assignment/Assignment 1/q3/samplesort.py</a></dt><dd>Fixed-width parsing, pivots, partition, and recursion.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%201/q3/generate_input.py">Assignment/Assignment 1/q3/generate_input.py</a></dt><dd>Synthetic input and record padding.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%202/q1/README.md">Assignment/Assignment 2/q1/README.md</a></dt><dd>Matrix experiment commands and blocking modes.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%202/q1/graph.py">Assignment/Assignment 2/q1/graph.py</a></dt><dd>Archived N = 250 timings include 6.19 s unblocked and 3.51 s with N/4 tiles.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Class%20Notes/Biconnected.md">Class Notes/Biconnected.md</a></dt><dd>Lecture notes for the BCC project.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Sort eight records</h2>
-          <p>Use two pivots and Python seed 17.</p>
-          <pre tabindex="0"><code>Input header: 0000000008
-Input values: 9 1 8 2 7 3 6 4
-Pivot values: 4 6
-Bucket values: [1, 2, 3] | [] | [9, 8, 7]
-Final values: 1 2 3 4 6 7 8 9</code></pre>
-          <p>The sorter rewrites all eight records in order and preserves padding.</p>
-          <p class="provenance">Original Python sorter run with synthetic records and virtual files.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Fixed-width records.</strong> An 11-byte header and seven-byte records give direct byte offsets. <span class="tradeoff">Field widths and line endings must match.</span></li>
-            <li><strong>File-backed buckets.</strong> Partitioning streams through files with modest memory. <span class="tradeoff">Bucket writes and copy-back add I/O.</span></li>
-            <li><strong>Transposition and tiling.</strong> Transposition makes column values contiguous. Tiling reuses operand blocks across products. <span class="tradeoff">Transposition rewrites its input. Tile size depends on the workload.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Pad the generator&#x27;s count to 11 bytes including its line ending. The sort and transpose overwrite their inputs.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The one-line cache challenge</summary>
-            <p>Scan every entry of a 4 × 4 matrix. It is stored in row-major order, with each row occupying one aligned cache line. The toy cache is initially empty and holds only one line. How many misses does each traversal incur?</p>
-            <ol><li>Walk across each row before starting the next one. Count a miss when the requested row differs from the cached row.</li>
-<li>Walk down each column before starting the next one. Count misses using the same rule.</li>
-<li>Compare the traversals, which both read all 16 entries exactly once.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The row scan misses four times, once per row. The column scan misses 16 times because every access changes rows. A cache that can hold all four lines would miss only four times in either order in this model.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>To sort a large file with limited memory, split the numbers into smaller groups on disk, sort each group, and put them back in order. The coursework also tests a way to multiply tables in small blocks so the computer can reuse values it has already loaded.</p>
+          <p class="reader-next"><a href="/learning/introduction-to-algorithm-engineering/try-it/">Sort eight records →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

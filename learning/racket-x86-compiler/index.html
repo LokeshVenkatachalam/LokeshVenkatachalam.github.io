@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Follow a Racket vector program through compiler passes to x86-64.">
+  <meta name="description" content="This project translates a small teaching language into the machine instructions used by many desktop computers.">
   <meta name="color-scheme" content="dark light">
   <title>Racket to x86-64 Compiler | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,63 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Racket to x86-64 Compiler</h1>
-        <p class="lede">A Racket compiler lowers a teaching language with variables, loops, and heap-allocated vectors to x86-64. The active suite checks vector fixtures at interpreter boundaries and links generated assembly against a C runtime.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">GitHub repository</a></nav>
+        <p class="lede">This project translates a small teaching language into the machine instructions used by many desktop computers.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Racket to x86-64 Compiler">
+        <ul role="list">
+          <li><a href="/learning/racket-x86-compiler/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/racket-x86-compiler/how-it-works/">How it works</a></li>
+          <li><a href="/learning/racket-x86-compiler/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="From vector expression to x86">
-            <li><strong>Expose allocation.</strong> Evaluate elements into temporaries, check heap space, allocate, and write slots.</li>
-            <li><strong>Lower and allocate.</strong> Emit labeled blocks and pseudo-x86. Use liveness and interference to assign registers or spill locations.</li>
-            <li><strong>Emit native code.</strong> Repair illegal operands, add the prologue and epilogue, then link against <code>runtime.o</code>.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/compiler.rkt">compiler.rkt</a></dt><dd>Pass registry and compiler implementation.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/utilities.rkt">utilities.rkt</a></dt><dd>AST types and native test harness.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/run-tests.rkt">run-tests.rkt</a></dt><dd>Selects vector tests.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/interp-Cvec.rkt">interp-Lvec.rkt and interp-Cvec.rkt</a></dt><dd>Interpreters for vector and control-flow representations.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/runtime.c">runtime.c</a></dt><dd>Managed heap, garbage collection, and I/O.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/tests/vectors_test_2.rkt">tests/vectors_test_2.rkt</a></dt><dd>Creates a vector with 20 and 22 and adds the slots.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Trace the vector fixture to 42</h2>
-          <p>Two eight-byte elements plus one eight-byte header reserve 24 bytes.</p>
-          <pre tabindex="0"><code>20, 22 → evaluate element temporaries
-24 bytes → header plus two eight-byte slots
-20 at slot 0, 22 at slot 1 → store values
-20 + 22 → read both slots and return 42</code></pre>
-          <p>Reading slots 0 and 1 recovers 20 and 22. Their sum matches the fixture&#x27;s expected 42.</p>
-          <p class="provenance">Manual trace checked against the public fixture at commit <code>0f947fd</code>.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Named passes and interpreters.</strong> Compare semantics after rewriting the program. <span class="tradeoff">Each stage needs its own input grammar.</span></li>
-            <li><strong>Tagged headers and a root stack.</strong> The collector can follow live vector pointers. <span class="tradeoff">Generated tags, spill locations, and the runtime must agree.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Run <code>make test</code> with Racket, its <code>graph</code> package, and GCC on x86-64 to check native output.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · Two registers, three names</summary>
-            <p>A straight-line program assigns a = 4, b = 6, then c = a + b, and returns c + b. You have two registers and an addition instruction that can write its result back to one of its inputs.</p>
-            <ol><li>List the values still needed just before c is computed.</li>
-<li>List the values still needed just after c is computed.</li>
-<li>Assign the three names to two registers and check the return value.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>Before the addition, a and b are live. Afterward, c and b are live. Keep b in the second register and reuse a’s register for c when the addition finishes reading a. No stack spill is needed, and the return value is 16.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Even a program that stores two numbers and adds them leaves work for the compiler. It must reserve space, put each number in a slot, read both numbers back, and tell the processor to add them. The project shows how the translation spells out those steps.</p>
+          <p class="reader-next"><a href="/learning/racket-x86-compiler/try-it/">Add two numbers from memory →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

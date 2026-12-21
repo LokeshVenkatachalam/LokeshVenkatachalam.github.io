@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="C++ and MPI labs on ranks, parallel integration, and reductions.">
+  <meta name="description" content="These labs show how several programs can share one calculation and combine their answers.">
   <meta name="color-scheme" content="dark light">
   <title>Distributed Systems | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/distributed-systems/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,62 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Distributed Systems</h1>
-        <p class="lede">MPI coursework in C++ covers midpoint integration, matrix inversion, a sine series, and triangle and four-cycle counts. The π lab shows the broadcast, local work, and reduction pattern in one executable.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems">GitHub repository</a></nav>
+        <p class="lede">These labs show how several programs can share one calculation and combine their answers.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Distributed Systems">
+        <ul role="list">
+          <li><a href="/learning/distributed-systems/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/distributed-systems/how-it-works/">How it works</a></li>
+          <li><a href="/learning/distributed-systems/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="How the π lab runs">
-            <li><strong>Broadcast.</strong> Rank 0 sends the interval count (100) with <code>MPI_Bcast</code>.</li>
-            <li><strong>Integrate.</strong> Rank <code>r</code> starts at midpoint index <code>r + 1</code>, strides by the rank count, and sums its share of <code>4/(1 + x²)</code>.</li>
-            <li><strong>Reduce.</strong> <code>MPI_Reduce</code> adds the scaled partial sums. Rank 0 prints π and its absolute error.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/Hello%20World/helloWorld.cpp">DISTRIBUTED-SYSTEMS/Hello World/helloWorld.cpp</a></dt><dd>Prints each MPI rank and the communicator size.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/FInding%20Pi/findingPi.cpp">DISTRIBUTED-SYSTEMS/FInding Pi/findingPi.cpp</a></dt><dd>Midpoint integration and scalar reduction.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/FInding%20Pi/findingPi_output.txt">DISTRIBUTED-SYSTEMS/FInding Pi/findingPi_output.txt</a></dt><dd>Saved eight-rank output.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-1/Q1.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-1/Q1.cpp</a></dt><dd>Matrix inverse via pivot broadcasts and local elimination.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-3/Q3.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-3/Q3.cpp</a></dt><dd>Sine series with per-rank accumulation.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-5/Q5.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-5/Q5.cpp</a></dt><dd>Common-neighbor counts for triangles and four-cycles.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Run the π lab</h2>
-          <p>Build from the repository root with an MPI C++ compiler wrapper.</p>
-          <pre tabindex="0"><code>cd &#x27;DISTRIBUTED-SYSTEMS/FInding Pi&#x27;
-mpic++ findingPi.cpp -o finding-pi
-mpiexec -n 3 ./finding-pi</code></pre>
-          <p>The saved run gives π ≈ 3.1416009869231249 and an absolute error of about 8.33 × 10⁻⁶.</p>
-          <p class="provenance">Repository transcript from eight ranks.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Cyclic interval ownership.</strong> Striding assigns every midpoint once, with one partial sum per rank. <span class="tradeoff">At 100 intervals, MPI startup can dominate.</span></li>
-            <li><strong>Contiguous matrix row ownership.</strong> The pivot owner broadcasts a normalized row. Each rank updates its own rows. <span class="tradeoff">Every rank reads the input. Each pivot requires coordination.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>The saved Slurm scripts use a course-specific Open MPI module.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · Make six intervals agree</summary>
-            <p>Three ranks approximate an integral with six one-based intervals. Each rank starts at rank + 1 and advances by three. The six interval contributions are 1, 4, 9, 16, 25, and 36.</p>
-            <ol><li>Assign the interval numbers to ranks 0, 1, and 2.</li>
-<li>Compute the local sum on each rank.</li>
-<li>Predict what a sum reduction with root 0 returns there.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>Ranks 0, 1, and 2 handle intervals {1, 4}, {2, 5}, and {3, 6}. Their partial sums are 17, 29, and 45. The reduction returns 91 on rank 0.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>One lab estimates π by splitting the area under a curve into 100 narrow strips. Each running copy of the program estimates the area of its own strips and sends back a subtotal. Adding those subtotals works even when the copies run on different computers.</p>
+          <p class="reader-next"><a href="/learning/distributed-systems/try-it/">Run the π lab →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

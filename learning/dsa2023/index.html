@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="C assignments on arrays, sorting, and binary search trees.">
+  <meta name="description" content="Short programming exercises explore how to find, count, and organize information in lists, text, and trees.">
   <meta name="color-scheme" content="dark light">
   <title>Data Structures and Algorithms 2023 | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/dsa2023/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,66 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Data Structures and Algorithms 2023</h1>
-        <p class="lede">C and C++ exercises on arrays, strings, and circular lists, plus a search-tree lab on traversal, mirroring, and recovery after a swap.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/DSA2023">Private GitHub repository</a></nav>
+        <p class="lede">Short programming exercises explore how to find, count, and organize information in lists, text, and trees.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Data Structures and Algorithms 2023">
+        <ul role="list">
+          <li><a href="/learning/dsa2023/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/dsa2023/how-it-works/">How it works</a></li>
+          <li><a href="/learning/dsa2023/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/DSA2023">Private GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="How the array driver works">
-            <li><strong>Dispatch.</strong> A case tag sends parsed values to an array or string helper.</li>
-            <li><strong>Summarize.</strong> <code>intersectionArray</code> counts both inputs. <code>maxMin</code> combines strict-left maxima with a backward scan for strict-right minima.</li>
-            <li><strong>Return results.</strong> Emit sorted values or zero-based indices, followed by a <code>-1</code> terminator.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>assignment1/q2/q2.c</code></dt><dd>Case dispatcher and array/string helpers.</dd></div>
-            <div><dt><code>assignment1/q2/gen_1.cpp</code></dt><dd>Synthetic intersection fixture generator.</dd></div>
-            <div><dt><code>assignment1/q3/functions.h</code></dt><dd>Circular-list types and declarations.</dd></div>
-            <div><dt><code>assignment1/q3/functions.c</code></dt><dd>Sentinel initialization, insertion, search, and traversal.</dd></div>
-            <div><dt><code>assignment1/q3/main.c</code></dt><dd>List driver and operation tags.</dd></div>
-            <div><dt><code>DSA Lab 3(1).md</code></dt><dd>Binary-search-tree lab handout.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Test duplicates and index selection</h2>
-          <p>Check duplicate counts and strict inequalities on both sides of an index.</p>
-          <pre tabindex="0"><code>Intersection inputs  [4, 2, 4, 2, 9, 4]  [4, 4, 2, 11]
-Intersection result  [2, 4, 4]
-
-Index input          [2, 1, 3, 5, 4, 7]
-Qualifying indices   [2, 5]
-Selected values      [3, 7]</code></pre>
-          <p>Index 2 qualifies because its value 3 lies between the left maximum 2 and right minimum 4.</p>
-          <p class="provenance">Original C helpers compiled and tested with synthetic inputs.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Dense counts.</strong> The lesser frequency of each key gives a sorted multiset intersection. <span class="tradeoff">The count arrays assume values from 1 to 10,000.</span></li>
-            <li><strong>Prefix extrema.</strong> One summary array and a backward sweep test every position in linear time. <span class="tradeoff">The prefix array takes linear space.</span></li>
-            <li><strong>Self-linked sentinel.</strong> <code>initCLL</code> gives insertion and traversal a stable boundary, even when the list is empty. <span class="tradeoff"><code>Find</code> allocates a replacement node on promotion, which complicates ownership.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Execution covered the array helpers in isolation.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · Take the short branch</summary>
-            <p>Insert 8, 3, 10, 1, 6, 14, 4, 7, 13 into an empty binary search tree. Pretend each key is a room number and you can follow only one sign at each junction.</p>
-            <ol><li>Draw the tree, sending smaller values left and larger values right.</li>
-<li>List the keys you compare on the way to finding 7.</li>
-<li>Reinsert the same keys in increasing order and count the comparisons to find 7.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The first tree compares 8, 3, 6, and 7 for four comparisons. Inserting in increasing order creates a rightward chain. The lookup visits 1, 3, 4, 6, and 7 for five comparisons.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Two shopping lists might both ask for apples, with three on one list and two on the other. The overlap is two apples. One assignment applies that rule to numbers. Other exercises cover lists that loop back to the start and trees that keep values in order.</p>
+          <p class="reader-next"><a href="/learning/dsa2023/try-it/">Test duplicates and index selection →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

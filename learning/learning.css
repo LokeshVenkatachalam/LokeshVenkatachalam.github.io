@@ -131,10 +131,31 @@
 .learning-page .result-note { color: var(--quiet); }
 .learning-page .breadcrumbs { margin-top: 1.5rem; font-size: .9rem; }
 .learning-page .breadcrumbs a { text-decoration: underline; text-underline-offset: .2em; }
-.learning-page .article-heading { margin: clamp(1.25rem, 3vw, 2.25rem) 0 0; border-bottom: 1px solid var(--rule); padding-bottom: 1.4rem; }
+.learning-page .article-heading { margin: clamp(1.25rem, 3vw, 2.25rem) 0 0; }
 .learning-page .article-heading h1 { max-width: 24ch; font-size: clamp(2.35rem, 5.5vw, 4.1rem); overflow-wrap: anywhere; }
 .learning-page .article-heading .lede { margin-top: .75rem; }
-.learning-page .article-actions { margin-top: .9rem; font-size: .93rem; }
+.learning-page .project-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem 1.25rem;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+.learning-page .project-nav ul { display: flex; flex-wrap: wrap; gap: .2rem .4rem; }
+.learning-page .project-nav li { margin: 0; }
+.learning-page .project-nav li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-bottom: .2rem solid transparent;
+  border-radius: .35rem .35rem 0 0;
+  padding: .3rem .65rem;
+  font-weight: 650;
+}
+.learning-page .project-nav a[aria-current="page"] { background: var(--wash); border-color: var(--teal); }
+.learning-page .project-nav > a { padding-block: .4rem; font-size: .93rem; text-decoration: underline; text-underline-offset: .2em; }
 .learning-page .article-layout {
   display: grid;
   grid-template-columns: minmax(0, 44rem) minmax(14rem, 1fr);
@@ -144,6 +165,11 @@
 }
 .learning-page .article-copy h2 { font-size: clamp(1.55rem, 3vw, 1.95rem); margin-bottom: .65rem; }
 .learning-page .article-copy section + section { margin-top: 1.65rem; }
+.learning-page .reading-column { max-width: 46rem; margin-top: 1.65rem; }
+.learning-page .overview-copy > p:first-child { margin: 0; font-size: 1.06rem; }
+.learning-page .reader-next { margin-top: 1.15rem; }
+.learning-page .reader-next a,
+.learning-page .example p > a { text-decoration: underline; text-underline-offset: .2em; }
 .learning-page .article-copy [id] { scroll-margin-top: 1.2rem; }
 .learning-page .article-copy ul, .learning-page .article-copy ol { padding-inline-start: 1.3rem; margin-block: .5rem 0; }
 .learning-page .article-copy ul { list-style: disc; }
@@ -185,10 +211,9 @@
 .learning-page .file-guide dt a { font: .94em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .2em; }
 .learning-page .file-guide dd { margin: 0; }
 .learning-page .example { border: 1px solid var(--rule); background: var(--card); border-radius: .65rem; padding: 1rem; }
+.learning-page .exercise { margin-top: 1.5rem; }
 .learning-page .provenance { color: var(--quiet); font-size: .92rem; }
 .learning-page .tradeoff { color: var(--quiet); }
-.learning-page .known-limits { margin-top: .8rem; }
-.learning-page .known-limits h3 { font-size: 1.12rem; }
 .learning-page .recording { max-width: 64rem; margin: 1.4rem 0 0; }
 .learning-page .recording video { display: block; width: 100%; height: auto; background: #090e15; border: 1px solid var(--rule); border-radius: .7rem; }
 .learning-page .recording figcaption { margin-top: .6rem; color: var(--quiet); font-size: .91rem; }

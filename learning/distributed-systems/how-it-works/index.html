@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The C++ labs use MPI, a standard for programs that share calculations by exchanging messages. The labs estimate π and sine values, invert matrices, and count triangles and four-sided loops in networks.">
+  <meta name="color-scheme" content="dark light">
+  <title>Distributed Systems · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/distributed-systems/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/distributed-systems/">Distributed Systems</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">The C++ labs use MPI, a standard for programs that share calculations by exchanging messages. The labs estimate π and sine values, invert matrices, and count triangles and four-sided loops in networks.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Distributed Systems">
+        <ul role="list">
+          <li><a href="/learning/distributed-systems/">Overview</a></li>
+          <li><a href="/learning/distributed-systems/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/distributed-systems/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>How the π lab runs</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Share the strip count.</strong> The lead copy of the program, called rank 0, sends the strip count of 100 to every copy using <code>MPI_Bcast</code>.</li>
+            <li><strong>Estimate each share.</strong> With four copies, rank 0 takes strips 1, 5, 9, and so on. Each copy uses <code>4/(1 + x²)</code> at the middle of each strip to estimate its area.</li>
+            <li><strong>Combine the estimates.</strong> <code>MPI_Reduce</code> adds the subtotals. Rank 0 prints the estimate and how far it is from π.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Cyclic interval ownership.</strong> Striding assigns every midpoint once, with one partial sum per rank. <span class="tradeoff">At 100 intervals, MPI startup can dominate.</span></li>
+            <li><strong>Contiguous matrix row ownership.</strong> The pivot owner broadcasts a normalized row. Each rank updates its own rows. <span class="tradeoff">Every rank reads the input. Each pivot requires coordination.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/Hello%20World/helloWorld.cpp">DISTRIBUTED-SYSTEMS/Hello World/helloWorld.cpp</a></dt><dd>Prints each MPI rank and the communicator size.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/FInding%20Pi/findingPi.cpp">DISTRIBUTED-SYSTEMS/FInding Pi/findingPi.cpp</a></dt><dd>Midpoint integration and scalar reduction.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/FInding%20Pi/findingPi_output.txt">DISTRIBUTED-SYSTEMS/FInding Pi/findingPi_output.txt</a></dt><dd>Saved eight-rank output.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-1/Q1.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-1/Q1.cpp</a></dt><dd>Matrix inverse via pivot broadcasts and local elimination.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-3/Q3.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-3/Q3.cpp</a></dt><dd>Sine series with per-rank accumulation.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-5/Q5.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-5/Q5.cpp</a></dt><dd>Common-neighbor counts for triangles and four-cycles.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>The saved Slurm scripts use a course-specific Open MPI module.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/distributed-systems/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two ways to connect four stations when each available link has its own cost.">
+  <meta name="color-scheme" content="dark light">
+  <title>Distributed Minimum Spanning Tree · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/distributed-mst/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/distributed-mst/">Distributed Minimum Spanning Tree</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Compare two ways to connect four stations when each available link has its own cost.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Distributed Minimum Spanning Tree">
+        <ul role="list">
+          <li><a href="/learning/distributed-mst/">Overview</a></li>
+          <li><a href="/learning/distributed-mst/how-it-works/">How it works</a></li>
+          <li><a href="/learning/distributed-mst/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Distributed-MST">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Connect four stations</h2>
+          <p>Both programs report cost <code>7.0</code>. The edges are 0–1 (1), 2–3 (2), and 1–2 (4).</p>
+          <p class="provenance">Verified on Ubuntu under WSL with MPICH.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>From the repo root, supply one symmetric adjacency row per vertex. Install <code>mpi4py</code> and an MPI launcher.</p>
+            <pre tabindex="0"><code>cat &gt; stations.in &lt;&lt;&#x27;EOF&#x27;
+4
+1,1 2,6 3,7
+0,1 2,4
+0,6 1,4 3,2
+0,7 2,2
+EOF
+mkdir -p output
+mpiexec -n 2 python3 src/main.py stations.in
+python3 src/KruskalsAlgorithm.py stations.in</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · Connect four weather stations</summary>
+          <p>For an undirected network with AB = 1, BC = 2, CD = 3, AC = 4, and AD = 6, imagine the forest already contains fragments {A,B} and {C,D}. Which edge can join the fragments, and what is the resulting tree weight?</p>
+          <ol><li>List only edges crossing the boundary between the two fragments.</li>
+<li>Choose the lightest crossing edge.</li>
+<li>Add its weight to the weights of the two edges already kept.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>The crossing edges are BC, AC, and AD. Pick BC at weight 2. The tree contains AB, BC, and CD, with total weight 6. The cut property justifies BC, and the result connects four vertices with three edges.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

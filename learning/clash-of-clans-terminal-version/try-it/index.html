@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay a winning run from its saved keystrokes, then predict what changes when the replay skips a turn.">
+  <meta name="color-scheme" content="dark light">
+  <title>Clash of Clans Terminal Version · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/clash-of-clans-terminal-version/">Clash of Clans Terminal Version</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Replay a winning run from its saved keystrokes, then predict what changes when the replay skips a turn.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Clash of Clans Terminal Version">
+        <ul role="list">
+          <li><a href="/learning/clash-of-clans-terminal-version/">Overview</a></li>
+          <li><a href="/learning/clash-of-clans-terminal-version/how-it-works/">How it works</a></li>
+          <li><a href="/learning/clash-of-clans-terminal-version/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Replay the winning run</h2>
+          <p>The Queen’s raid clears all three levels and exits after <code>YOU WIN</code>.</p>
+          <p class="provenance">Executed with Python 3.14.4 and Colorama 0.4.6.</p>
+          <p><a href="/learning/clash-of-clans-terminal-version/#recorded-run">Watch the three-level replay</a></p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>From an Ubuntu WSL terminal, run the bundled replay from the checkout root.</p>
+            <pre tabindex="0"><code>git clone https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version.git
+cd Clash-of-Clans-Terminal-Version
+git checkout 7197b2ad24678b59bd394456c9f46a1272fc42e2
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install colorama==0.4.6
+python replay.py Game_no_2.txt
+# For a new live session, run: python game.py</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · Predict a replay divergence</summary>
+          <p>If you delete one G from the middle of a replay, can the next command produce a different board?</p>
+          <ol><li>Find where the live loop records G.</li>
+<li>Follow one replay turn after it reads G.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>Yes. A timeout still advances autonomous troops and defences. Removing G skips that turn, so the next command can act on different positions or health.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

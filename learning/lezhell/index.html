@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A Linux shell prototype in C with built-ins and job control.">
+  <meta name="description" content="LEZHELL is a small Linux command prompt that can change folders, start programs, and keep track of running jobs.">
   <meta name="color-scheme" content="dark light">
   <title>LEZHELL | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/lezhell/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,65 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>LEZHELL</h1>
-        <p class="lede">A C shell for Linux with a custom prompt, built-ins, and foreground or background process execution.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/LEZHELL">GitHub repository</a></nav>
+        <p class="lede">LEZHELL is a small Linux command prompt that can change folders, start programs, and keep track of running jobs.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for LEZHELL">
+        <ul role="list">
+          <li><a href="/learning/lezhell/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/lezhell/how-it-works/">How it works</a></li>
+          <li><a href="/learning/lezhell/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/LEZHELL">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="From command line to process">
-            <li><strong>Read and split.</strong> <code>run</code> reads with <code>getline</code> and splits commands at semicolons. <code>run1</code> tokenizes them on whitespace.</li>
-            <li><strong>Dispatch.</strong> Built-ins such as <code>cd</code> run inside the shell. External commands use <code>fork</code> and <code>execvp</code>.</li>
-            <li><strong>Track children.</strong> The foreground branch calls <code>waitpid</code>. The background branch records a job and returns to the prompt.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/lezhell.c">lezhell.c</a></dt><dd>Prompt, parsing, and dispatch.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/cd.c">cd.c</a></dt><dd>Working-directory changes.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/function.c">function.c</a></dt><dd>Foreground and background execution.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/jobs.c">jobs.c</a></dt><dd>Job listings from Linux procfs.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/piping.c">piping.c</a></dt><dd>Pipe and redirection detection.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/Makefile">Makefile</a></dt><dd><code>com</code> build target.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Watch the directory change</h2>
-          <p>Build on Linux or WSL, then enter the final four commands at the LEZHELL prompt.</p>
-          <pre tabindex="0"><code>make com CFLAGS=&#x27;-Wall -Wno-error=implicit-function-declaration&#x27;
-./lezhell
-pwd
-cd /tmp
-pwd
-/bin/echo launched-child</code></pre>
-          <p>The second <code>pwd</code> prints <code>/tmp</code>. <code>/bin/echo</code> prints <code>launched-child</code> from a foreground child.</p>
-          <p class="provenance">Verified on Ubuntu under WSL with Zig&#x27;s C compiler.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Run `cd` inside the shell.</strong> <code>chdir</code> updates the working directory for the next command. <span class="tradeoff">The dispatcher manages previous-directory state.</span></li>
-            <li><strong>Fork external commands.</strong> <code>execvp</code> replaces the child and the interactive shell survives. <span class="tradeoff">The shell has to manage waits, signals, and job state.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Pipes and redirection are detected by the parser, with execution disabled in the active dispatcher. The tokenizer lacks shell quoting.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The directory that would not move</summary>
-            <p>A toy shell starts in /courses. It launches a child to run cd /tmp, waits for that child to exit, and then runs pwd in the shell. Which directory appears?</p>
-            <ol><li>Write down the parent and child working directories immediately after launch.</li>
-<li>Apply the directory change to the child.</li>
-<li>Read pwd from the parent’s state after the child exits.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The shell prints /courses. The child changed its own working directory to /tmp. Run cd directly in the shell process and a subsequent pwd prints /tmp.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>When you type a command, the shell decides what should handle it. Changing folders updates the shell&#x27;s own working location. For a long-running job, the shell can start it in the background. The job keeps running while the shell shows a fresh prompt and takes more commands.</p>
+          <p class="reader-next"><a href="/learning/lezhell/try-it/">Change folders and start a program →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

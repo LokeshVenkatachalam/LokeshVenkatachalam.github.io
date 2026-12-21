@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Watch which of two made-up profiles ranks higher. A second check adds three friend IDs in mixed order and reads them back in order.">
+  <meta name="color-scheme" content="dark light">
+  <title>Amigos · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/amigos/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/amigos/">Amigos</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Watch which of two made-up profiles ranks higher. A second check adds three friend IDs in mixed order and reads them back in order.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Amigos">
+        <ul role="list">
+          <li><a href="/learning/amigos/">Overview</a></li>
+          <li><a href="/learning/amigos/how-it-works/">How it works</a></li>
+          <li><a href="/learning/amigos/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Rank two profiles and sort three friend IDs</h2>
+          <p>UID 2 ranks first. AVL rotations preserve sorted traversal.</p>
+          <p class="provenance">Executed repository C routines with GCC and synthetic records at commit <code>8b602ab</code>.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>Score two synthetic profiles, then insert directed links from UID 1 to 4, 2, and 3.</p>
+            <pre tabindex="0"><code>Before sorting: user 2 = 88, user 3 = 60
+After sorting: user 2, user 3
+AVL traversal enqueues: 2 3 4</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · The potluck introduction</summary>
+          <p>In a toy friendship graph, Asha knows Bo and Celia. Bo knows Dani, and Celia knows Dani and Eli. Suggest people at exactly two hops from Asha, then rank them by the number of mutual friends.</p>
+          <ol><li>Start with Asha’s direct neighbors.</li>
+<li>Take one more step from each neighbor, dropping Asha and her current friends.</li>
+<li>Count the distinct first-hop friends through whom each candidate is reached.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>Dani ranks first with two mutual friends, Bo and Celia. Eli ranks second with one, Celia. Two paths to Dani produce one candidate. This shared-neighbor score is the exercise’s rule. The repository supplies the graph-traversal case study.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

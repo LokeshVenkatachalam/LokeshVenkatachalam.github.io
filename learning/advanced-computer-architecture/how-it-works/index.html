@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The assignment compares ways to multiply tables of numbers faster. It studies how fast memory (the cache) and instructions that process several numbers at once (SIMD) affect runtime.">
+  <meta name="color-scheme" content="dark light">
+  <title>Advanced Computer Architecture · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/advanced-computer-architecture/">Advanced Computer Architecture</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">The assignment compares ways to multiply tables of numbers faster. It studies how fast memory (the cache) and instructions that process several numbers at once (SIMD) affect runtime.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Advanced Computer Architecture">
+        <ul role="list">
+          <li><a href="/learning/advanced-computer-architecture/">Overview</a></li>
+          <li><a href="/learning/advanced-computer-architecture/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/advanced-computer-architecture/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>How to compare speed fairly</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Check the simple version.</strong> Calculate one number at a time to establish the right answer. Use the same inputs and numerical precision in every version.</li>
+            <li><strong>Change one thing.</strong> Try SIMD, small blocks called tiles, or repeated splits into smaller tables. Handle leftover values when the final SIMD group is incomplete.</li>
+            <li><strong>Measure several sizes.</strong> Change the table size and track the running time, instruction count, average clock cycles per instruction, and how often data needs fetching from outside the cache.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Tile row-major multiplication.</strong> Nearby accesses reuse cached data and avoid long column strides. <span class="tradeoff">Tiling adds loop overhead. The best tile size depends on cache behavior.</span></li>
+            <li><strong>Pair simulation with counters.</strong> Vary cache capacity in a controlled model, then measure hardware behavior. <span class="tradeoff">Simulator assumptions can miss real conflicts and prefetching.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><code>Assignment-1/Assignment_1_ACA.pdf</code></dt><dd>Assignment brief covering vector kernels, matrix traversal, and cache simulation.</dd></div>
+            <div><dt><code>README.md</code></dt><dd>Repository entry point.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>The repository contains the brief. Kernel implementations and measurements were unavailable in the archive.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/advanced-computer-architecture/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

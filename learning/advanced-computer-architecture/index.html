@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SIMD, matrix tiling, and performance counters.">
+  <meta name="description" content="This course assignment explores how the order in which a processor reads numbers can affect how fast it works.">
   <meta name="color-scheme" content="dark light">
   <title>Advanced Computer Architecture | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,63 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Advanced Computer Architecture</h1>
-        <p class="lede">The assignment brief studies SIMD, cache locality in matrix multiplication, and cache simulation.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private GitHub repository</a></nav>
+        <p class="lede">This course assignment explores how the order in which a processor reads numbers can affect how fast it works.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Advanced Computer Architecture">
+        <ul role="list">
+          <li><a href="/learning/advanced-computer-architecture/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/advanced-computer-architecture/how-it-works/">How it works</a></li>
+          <li><a href="/learning/advanced-computer-architecture/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="How to measure a kernel">
-            <li><strong>Check a scalar reference.</strong> Use identical inputs and precision. Check correctness before timing.</li>
-            <li><strong>Change one mechanism.</strong> Compare SIMD, tiled multiplication, or recursive multiplication against the baseline. Handle the SIMD tail.</li>
-            <li><strong>Sweep the working set.</strong> Vary input size and record runtime, instructions, cycles per instruction, and cache misses.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>Assignment-1/Assignment_1_ACA.pdf</code></dt><dd>Assignment brief covering vector kernels, matrix traversal, and cache simulation.</dd></div>
-            <div><dt><code>README.md</code></dt><dd>Repository entry point.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>How large can a matrix tile be?</h2>
-          <p>Assume three square tiles of 64-bit values share 32 KiB.</p>
-          <pre tabindex="0"><code>from math import isqrt
-
-capacity = 32 * 1024
-bytes_per_cell = 8
-tile_count = 3
-edge = isqrt(capacity // (tile_count * bytes_per_cell))
-print(edge, tile_count * bytes_per_cell * edge ** 2)
-print(32, tile_count * bytes_per_cell * 32 ** 2)</code></pre>
-          <p>A side of 36 fits at 31,104 bytes. A side of 32 uses 24,576 bytes and leaves 8,192 free.</p>
-          <p class="provenance">Executed Python capacity model.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Tile row-major multiplication.</strong> Nearby accesses reuse cached data and avoid long column strides. <span class="tradeoff">Tiling adds loop overhead. The best tile size depends on cache behavior.</span></li>
-            <li><strong>Pair simulation with counters.</strong> Vary cache capacity in a controlled model, then measure hardware behavior. <span class="tradeoff">Simulator assumptions can miss real conflicts and prefetching.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>The repository contains the brief. Kernel implementations and measurements were unavailable in the archive.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The forty-cycle detour</summary>
-            <p>A toy CPU has a base CPI of 1. A workload has 30 cache misses per 1,000 instructions at 40 extra cycles each. A new layout halves the miss count. Assume equal instruction counts and clock frequencies, and no overlap between penalties.</p>
-            <ol><li>Compute the original extra cycles per instruction.</li>
-<li>Compute the new CPI with 15 misses per 1,000 instructions.</li>
-<li>Divide the old runtime by the new runtime under the model.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>Original CPI is 1 + 0.03 × 40 = 2.2. New CPI is 1 + 0.015 × 40 = 1.6. With the same number of instructions and seconds per cycle, the model predicts a 1.375× speedup.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Imagine multiplying two large tables of numbers. A processor can keep only a small amount of data close at hand in fast memory called a cache. Working on small squares of the tables lets it reuse numbers while they are still nearby.</p>
+          <p class="reader-next"><a href="/learning/advanced-computer-architecture/try-it/">How large can a matrix tile be? →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

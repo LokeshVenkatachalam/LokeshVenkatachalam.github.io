@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow a worked example that stores two numbers in separate slots, then reads them back and adds them.">
+  <meta name="color-scheme" content="dark light">
+  <title>Racket to x86-64 Compiler · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/racket-x86-compiler/">Racket to x86-64 Compiler</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Follow a worked example that stores two numbers in separate slots, then reads them back and adds them.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Racket to x86-64 Compiler">
+        <ul role="list">
+          <li><a href="/learning/racket-x86-compiler/">Overview</a></li>
+          <li><a href="/learning/racket-x86-compiler/how-it-works/">How it works</a></li>
+          <li><a href="/learning/racket-x86-compiler/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Add two numbers from memory</h2>
+          <p>Reading slots 0 and 1 recovers 20 and 22. Their sum matches the fixture&#x27;s expected 42.</p>
+          <p class="provenance">Manual trace checked against the public fixture at commit <code>0f947fd</code>.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>Two eight-byte elements plus one eight-byte header reserve 24 bytes.</p>
+            <pre tabindex="0"><code>20, 22 → evaluate element temporaries
+24 bytes → header plus two eight-byte slots
+20 at slot 0, 22 at slot 1 → store values
+20 + 22 → read both slots and return 42</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · Two registers, three names</summary>
+          <p>A straight-line program assigns a = 4, b = 6, then c = a + b, and returns c + b. You have two registers and an addition instruction that can write its result back to one of its inputs.</p>
+          <ol><li>List the values still needed just before c is computed.</li>
+<li>List the values still needed just after c is computed.</li>
+<li>Assign the three names to two registers and check the return value.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>Before the addition, a and b are live. Afterward, c and b are live. Keep b in the second register and reuse a’s register for c when the addition finishes reading a. No stack spill is needed, and the return value is 16.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

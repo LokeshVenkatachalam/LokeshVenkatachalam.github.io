@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="This C++ prototype walks a network and builds a second network whose points each represent one original link. Joining two of those points puts their original links in the same group.">
+  <meta name="color-scheme" content="dark light">
+  <title>Tarjan–Vishkin Biconnectivity · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/tarjan-vishkin/">Tarjan–Vishkin Biconnectivity</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">This C++ prototype walks a network and builds a second network whose points each represent one original link. Joining two of those points puts their original links in the same group.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Tarjan–Vishkin Biconnectivity">
+        <ul role="list">
+          <li><a href="/learning/tarjan-vishkin/">Overview</a></li>
+          <li><a href="/learning/tarjan-vishkin/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/tarjan-vishkin/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>From edge IDs to blocks</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Number the links.</strong> Give each original link its own ID and start it in a group by itself.</li>
+            <li><strong>Walk the network.</strong> Follow one branch at a time. Record when you first reach each point, which link led there, the branch size, and how far it can reach.</li>
+            <li><strong>Merge related links.</strong> Use where each link starts and ends, and how far its branch reaches, to decide which links belong together. <code>build_auxiliary_graph</code> records those connections and merges their groups.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Group edges by ID.</strong> An articulation vertex can belong to multiple blocks without merging them. <span class="tradeoff">The code must retain each edge&#x27;s endpoints.</span></li>
+            <li><strong>Auxiliary links plus disjoint sets.</strong> Auxiliary links explain joins. Set representatives identify groups. <span class="tradeoff">The prototype stores both representations.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin.cpp">Tarjan-Vishkin.cpp</a></dt><dd>Graph input, DFS, auxiliary relations, and disjoint sets.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin%20Algorithm.pdf">Tarjan-Vishkin Algorithm.pdf</a></dt><dd>Algorithm notes.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/README.md">README.md</a></dt><dd>Repository overview.</dd></div>
+            <div><dt><a href="https://users.umiacs.umd.edu/~vishkin/TEACHING/ENEE759KS12/TV85.pdf">An Efficient Parallel Biconnectivity Algorithm</a></dt><dd>Tarjan and Vishkin&#x27;s parallel algorithm and analysis.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>The prototype uses serial DFS and union–find. The paper describes a parallel algorithm.</li>
+<li>The input vectors are accessed before sizing, both tree-edge orientation branches assign the same order, and the driver never prints memberships.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/tarjan-vishkin/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

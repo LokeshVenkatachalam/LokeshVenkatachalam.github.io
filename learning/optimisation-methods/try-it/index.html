@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow the first downhill step on a curve whose lowest point is known, then compare it with the number the solver reports.">
+  <meta name="color-scheme" content="dark light">
+  <title>Optimisation Methods · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/optimisation-methods/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/optimisation-methods/">Optimisation Methods</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Follow the first downhill step on a curve whose lowest point is known, then compare it with the number the solver reports.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Optimisation Methods">
+        <ul role="list">
+          <li><a href="/learning/optimisation-methods/">Overview</a></li>
+          <li><a href="/learning/optimisation-methods/how-it-works/">How it works</a></li>
+          <li><a href="/learning/optimisation-methods/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Find the bottom of a curve</h2>
+          <p>Bisection reaches 3 internally and reports 7 because the return indexes the previous iterate.</p>
+          <p class="provenance">Original solver run on this synthetic NumPy test.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>On f(x) = (x − 3)² / 2, the first direction from x₀ = 7 is −4.</p>
+            <pre tabindex="0"><code>Input x0                 7
+Known minimum            3
+Bisection first step     1
+Bisection returned       7
+Backtracking returned    2.99999897</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · The step that overshoots</summary>
+          <p>Start at x = 7 on f(x) = (x − 3)² / 2. Try a gradient step of length 2, then halve the length if it fails the Armijo test with c = 1/4. Which step is accepted?</p>
+          <ol><li>Evaluate f(7) and the derivative there to obtain the direction p = −f′(7).</li>
+<li>Test whether f(7 + tp) ≤ f(7) + ct f′(7)p at t = 2.</li>
+<li>Halve t and evaluate the same condition again.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>The initial objective is 8 and p = −4. Step 2 lands at −1, where the objective is 8 and the Armijo upper bound is 0. Step 1 lands at 3, where the objective is 0 and the upper bound is 4. The first accepted step has length 1.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

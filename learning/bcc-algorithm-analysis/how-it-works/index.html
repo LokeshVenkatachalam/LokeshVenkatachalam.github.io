@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tarjan lists groups of vertices and gives each bridge, a link whose removal disconnects the network, a pair of its own. Schmidt traces loops and classifies the network by how many it finds.">
+  <meta name="color-scheme" content="dark light">
+  <title>Biconnected Components Algorithm Analysis · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/bcc-algorithm-analysis/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/bcc-algorithm-analysis/">Biconnected Components Algorithm Analysis</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">Tarjan lists groups of vertices and gives each bridge, a link whose removal disconnects the network, a pair of its own. Schmidt traces loops and classifies the network by how many it finds.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Biconnected Components Algorithm Analysis">
+        <ul role="list">
+          <li><a href="/learning/bcc-algorithm-analysis/">Overview</a></li>
+          <li><a href="/learning/bcc-algorithm-analysis/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/bcc-algorithm-analysis/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>From edge list to blocks and chains</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Connect the endpoints.</strong> For each link, record each endpoint as a neighbor of the other. Start numbering the endpoints at 1.</li>
+            <li><strong>Find groups with Tarjan.</strong> Explore one branch at a time and keep links on a stack. If no link from a branch reaches above its parent in the search tree, take its remaining links from the stack as a group. At the starting point, count branches.</li>
+            <li><strong>Trace chains with Schmidt.</strong> Follow a link outside the search tree, then walk back along the branch until reaching a previously marked point.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Edge stack and endpoint set.</strong> The stack collects blocks during DFS. The set sorts the vertices. <span class="tradeoff">Sorted vertex sets lose edge identity.</span></li>
+            <li><strong>Chain trace and cycle summary.</strong> Chains expose cycles in the DFS trace. <span class="tradeoff">On a triangle with a tail, Schmidt reports one block. Tarjan also prints the bridge.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Tarzan-articulation-point-Biconnected-Components.cpp">Tarzan-articulation-point-Biconnected-Components.cpp</a></dt><dd>Tarjan DFS and block output.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Tarzan-articulation-point-Biconnected-Components-vertex.cpp">Tarzan-articulation-point-Biconnected-Components-vertex.cpp</a></dt><dd>Companion Tarjan vertex-set driver.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Jen-Schmidt.cpp">Jen-Schmidt.cpp</a></dt><dd>Schmidt chain trace and cycle summary.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Check-Jen.cpp">Check-Jen.cpp</a></dt><dd>Schmidt driver with trace disabled.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Project_Report.pdf">Project_Report.pdf</a></dt><dd>Joint report and author credits.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>Recursive DFS assumes a simple graph with valid endpoints.</li>
+<li>Schmidt starts at vertex 1 and skips classification at zero cycles.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/bcc-algorithm-analysis/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

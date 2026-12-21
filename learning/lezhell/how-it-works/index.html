@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="This C program reads commands on Linux. It can change folders itself or start other programs, then wait for them to finish or immediately show another prompt.">
+  <meta name="color-scheme" content="dark light">
+  <title>LEZHELL · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/lezhell/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/lezhell/">LEZHELL</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">This C program reads commands on Linux. It can change folders itself or start other programs, then wait for them to finish or immediately show another prompt.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for LEZHELL">
+        <ul role="list">
+          <li><a href="/learning/lezhell/">Overview</a></li>
+          <li><a href="/learning/lezhell/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/lezhell/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/LEZHELL">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>From command line to process</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Read the command.</strong> <code>run</code> reads a line with <code>getline</code> and separates commands at semicolons. <code>run1</code> then breaks each command into words.</li>
+            <li><strong>Choose how to run it.</strong> The shell handles commands such as <code>cd</code> itself. For a separate program, <code>fork</code> creates a new process and <code>execvp</code> loads the requested program inside it.</li>
+            <li><strong>Wait or show the prompt.</strong> For a foreground job, the shell waits using <code>waitpid</code>. For a background job, it records the job and shows the prompt immediately.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Run `cd` inside the shell.</strong> <code>chdir</code> updates the working directory for the next command. <span class="tradeoff">The dispatcher manages previous-directory state.</span></li>
+            <li><strong>Fork external commands.</strong> <code>execvp</code> replaces the child and the interactive shell survives. <span class="tradeoff">The shell has to manage waits, signals, and job state.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/lezhell.c">lezhell.c</a></dt><dd>Prompt, parsing, and dispatch.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/cd.c">cd.c</a></dt><dd>Working-directory changes.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/function.c">function.c</a></dt><dd>Foreground and background execution.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/jobs.c">jobs.c</a></dt><dd>Job listings from Linux procfs.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/piping.c">piping.c</a></dt><dd>Pipe and redirection detection.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/Makefile">Makefile</a></dt><dd><code>com</code> build target.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>Pipes and redirection are detected by the parser, with execution disabled in the active dispatcher. The tokenizer lacks shell quoting.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/lezhell/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

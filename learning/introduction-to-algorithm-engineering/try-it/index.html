@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow eight numbers from their original order through temporary groups to the final sorted list. The rows come from a test of the actual sorter.">
+  <meta name="color-scheme" content="dark light">
+  <title>Introduction to Algorithm Engineering · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/introduction-to-algorithm-engineering/">Introduction to Algorithm Engineering</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Follow eight numbers from their original order through temporary groups to the final sorted list. The rows come from a test of the actual sorter.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Introduction to Algorithm Engineering">
+        <ul role="list">
+          <li><a href="/learning/introduction-to-algorithm-engineering/">Overview</a></li>
+          <li><a href="/learning/introduction-to-algorithm-engineering/how-it-works/">How it works</a></li>
+          <li><a href="/learning/introduction-to-algorithm-engineering/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Sort eight records</h2>
+          <p>The sorter rewrites all eight records in order and preserves padding.</p>
+          <p class="provenance">Original Python sorter run with synthetic records and virtual files.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>Use two pivots and Python seed 17.</p>
+            <pre tabindex="0"><code>Input header: 0000000008
+Input values: 9 1 8 2 7 3 6 4
+Pivot values: 4 6
+Bucket values: [1, 2, 3] | [] | [9, 8, 7]
+Final values: 1 2 3 4 6 7 8 9</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · The one-line cache challenge</summary>
+          <p>Scan every entry of a 4 × 4 matrix. It is stored in row-major order, with each row occupying one aligned cache line. The toy cache is initially empty and holds only one line. How many misses does each traversal incur?</p>
+          <ol><li>Walk across each row before starting the next one. Count a miss when the requested row differs from the cached row.</li>
+<li>Walk down each column before starting the next one. Count misses using the same rule.</li>
+<li>Compare the traversals, which both read all 16 entries exactly once.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>The row scan misses four times, once per row. The column scan misses 16 times because every access changes rows. A cache that can hold all four lines would miss only four times in either order in this model.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

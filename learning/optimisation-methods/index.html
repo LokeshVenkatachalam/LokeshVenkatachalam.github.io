@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare line searches and convergence in Python.">
+  <meta name="description" content="This Python coursework compares ways to choose a step size when searching for the lowest value of a function.">
   <meta name="color-scheme" content="dark light">
   <title>Optimisation Methods | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/optimisation-methods/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,64 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Optimisation Methods</h1>
-        <p class="lede">One NumPy steepest-descent solver compares Armijo backtracking and weak Wolfe bisection, plotting objective values and gradient norms.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private GitHub repository</a></nav>
+        <p class="lede">This Python coursework compares ways to choose a step size when searching for the lowest value of a function.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Optimisation Methods">
+        <ul role="list">
+          <li><a href="/learning/optimisation-methods/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/optimisation-methods/how-it-works/">How it works</a></li>
+          <li><a href="/learning/optimisation-methods/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="One steepest-descent update">
-            <li><strong>Set direction.</strong> Record the objective and gradient. Descend along the negative gradient.</li>
-            <li><strong>Pick a step.</strong> Backtracking starts at 10 and multiplies by 0.75. Bisection adjusts trial bounds using sufficient decrease and directional slope.</li>
-            <li><strong>Apply and check.</strong> Add the accepted step and test the new gradient against the 10⁻⁶ tolerance.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>Assignment 1/algos.py</code></dt><dd>Solver, line searches, traces, and Newton stub.</dd></div>
-            <div><dt><code>Assignment 1/functions.py</code></dt><dd>Objectives, gradients, and Hessians.</dd></div>
-            <div><dt><code>Assignment 1/main.py</code></dt><dd>Cases, initial points, and result table.</dd></div>
-            <div><dt><code>Assignment 1/README.md</code></dt><dd>Archived coordinate table.</dd></div>
-            <div><dt><code>Assignment 1/plots/</code></dt><dd>Objective and gradient-norm figures.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Reach a quadratic minimum in one step</h2>
-          <p>On f(x) = (x − 3)² / 2, the first direction from x₀ = 7 is −4.</p>
-          <pre tabindex="0"><code>Input x0                 7
-Known minimum            3
-Bisection first step     1
-Bisection returned       7
-Backtracking returned    2.99999897</code></pre>
-          <p>Bisection reaches 3 internally and reports 7 because the return indexes the previous iterate.</p>
-          <p class="provenance">Original solver run on this synthetic NumPy test.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Shared descent loop.</strong> Both searches use the same gradient and update rule. <span class="tradeoff">The solver relies on the caller&#x27;s gradient matching the objective.</span></li>
-            <li><strong>Armijo versus weak Wolfe.</strong> Armijo tests decrease. Weak Wolfe also tests the directional slope. <span class="tradeoff">Bisection&#x27;s trial gradients add work the output table omits.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>The complete driver uses Python 3.10+ and requires NumPy, Matplotlib, and PrettyTable.</li>
-<li>The plots stop at pre-update points. The inner line searches have no explicit trial cap.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The step that overshoots</summary>
-            <p>Start at x = 7 on f(x) = (x − 3)² / 2. Try a gradient step of length 2, then halve the length if it fails the Armijo test with c = 1/4. Which step is accepted?</p>
-            <ol><li>Evaluate f(7) and the derivative there to obtain the direction p = −f′(7).</li>
-<li>Test whether f(7 + tp) ≤ f(7) + ct f′(7)p at t = 2.</li>
-<li>Halve t and evaluate the same condition again.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The initial objective is 8 and p = −4. Step 2 lands at −1, where the objective is 8 and the Armijo upper bound is 0. Step 1 lands at 3, where the objective is 0 and the upper bound is 4. The first accepted step has length 1.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Imagine walking downhill in fog. You can feel which way the ground slopes where you stand, and you still have to decide how far to go before checking again. The code compares two rules for choosing that distance and plots how the search progresses.</p>
+          <p class="reader-next"><a href="/learning/optimisation-methods/try-it/">Find the bottom of a curve →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

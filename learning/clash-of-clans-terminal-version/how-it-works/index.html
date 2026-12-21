@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Each turn takes one command, updates the troops and defences, and draws the board you see next.">
+  <meta name="color-scheme" content="dark light">
+  <title>Clash of Clans Terminal Version · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/clash-of-clans-terminal-version/">Clash of Clans Terminal Version</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">Each turn takes one command, updates the troops and defences, and draws the board you see next.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Clash of Clans Terminal Version">
+        <ul role="list">
+          <li><a href="/learning/clash-of-clans-terminal-version/">Overview</a></li>
+          <li><a href="/learning/clash-of-clans-terminal-version/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/clash-of-clans-terminal-version/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>Trace a frame from input to terminal</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Read input.</strong> <code>Game.run()</code> uses the key you press or reads the next one from a saved replay. Live play records <code>G</code> when you let a turn pass.</li>
+            <li><strong>Update the village.</strong> Troops move and spells change speed or health. Cannons fire at ground troops, and wizard towers can hit several nearby balloons.</li>
+            <li><strong>Draw and advance.</strong> <code>display()</code> turns the board into a 20×40 grid of coloured text. It draws from separate ground and air grids so balloons can appear above troops.</li>
+          </ol>
+          <p class="controls">Choose King or Queen with <code>k/q</code>, deploy the hero with <code>j/k/l</code>, move with <code>w/a/s/d</code>, and attack with Space. Deploy barbarians with <code>i/o/p</code>, archers with <code>t/y/u</code>, and balloons with <code>z/x/c</code>. Cast rage or heal with <code>m/n</code>.</p>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Object-oriented design</h2>
+          <ul>
+            <li><strong>Inheritance.</strong> <code>King</code>, <code>Queen</code>, <code>Archer</code>, and <code>Barbarian</code> reuse <code>attackers</code> for collision checks and grid updates. <span class="tradeoff"><code>air_attackers</code> repeats some cleanup code.</span></li>
+            <li><strong>Polymorphism.</strong> <code>Game.display()</code> calls each entity’s <code>display()</code>, letting subclasses choose their appearance. <span class="tradeoff">The renderer still checks for <code>Balloon</code> by name.</span></li>
+            <li><strong>Encapsulation.</strong> <code>building.get_attack()</code> updates strength and health together and removes destroyed buildings. <span class="tradeoff">The controller can still change entity fields directly.</span></li>
+            <li><strong>Abstraction.</strong> <code>King.attack()</code> and <code>Queen.attack()</code> hide melee and ranged targeting behind the same operation. <span class="tradeoff">The controller keeps separate input branches for each hero.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/game.py">game.py</a></dt><dd>Starts live play and saves the input stream.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/gameplay.py">src/gameplay.py</a></dt><dd>Runs turns, spells, level checks, and rendering.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/input.py">src/input.py</a></dt><dd>Reads one key with a Unix timeout.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/village.py">src/village.py</a></dt><dd>Places buildings and groups entities by type.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Build_buildings.py">src/Build_buildings.py</a></dt><dd>Defines building health and footprint cleanup.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_attackers.py">src/Troop_attackers.py</a></dt><dd>Shares ground movement and death handling.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_King.py">src/Troop_King.py</a></dt><dd>Implements the King’s directional attack.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_Queen.py">src/Troop_Queen.py</a></dt><dd>Implements the Queen’s ranged area attack.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_Balloons.py">src/Troop_Balloons.py</a></dt><dd>Targets defences from the air layer.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/replay_gameplay.py">src/replay_gameplay.py</a></dt><dd>Consumes one replay character per turn.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>The two controllers must stay in sync. <code>Game_no_144.txt</code> ran out of replay characters at level 3 and raised <code>IndexError</code>.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/clash-of-clans-terminal-version/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

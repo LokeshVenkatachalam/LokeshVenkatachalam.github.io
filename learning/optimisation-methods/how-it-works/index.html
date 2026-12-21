@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Python program compares two rules for choosing how far to move downhill on each step. It plots both the function’s value and how steep it is as the search progresses.">
+  <meta name="color-scheme" content="dark light">
+  <title>Optimisation Methods · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/optimisation-methods/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/optimisation-methods/">Optimisation Methods</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">The Python program compares two rules for choosing how far to move downhill on each step. It plots both the function’s value and how steep it is as the search progresses.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Optimisation Methods">
+        <ul role="list">
+          <li><a href="/learning/optimisation-methods/">Overview</a></li>
+          <li><a href="/learning/optimisation-methods/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/optimisation-methods/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>One steepest-descent update</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Choose a direction.</strong> Find the direction where the function’s value falls fastest. Record both the current value and slope.</li>
+            <li><strong>Test a step length.</strong> Armijo backtracking starts at 10 and takes three quarters of the last length on each retry. Weak Wolfe bisection adjusts a range of lengths until the value drops enough and the new slope meets its test.</li>
+            <li><strong>Move and check.</strong> Take the accepted step and check the size of the new slope against the stopping threshold of 10⁻⁶.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Shared descent loop.</strong> Both searches use the same gradient and update rule. <span class="tradeoff">The solver relies on the caller&#x27;s gradient matching the objective.</span></li>
+            <li><strong>Armijo versus weak Wolfe.</strong> Armijo tests decrease. Weak Wolfe also tests the directional slope. <span class="tradeoff">Bisection&#x27;s trial gradients add work the output table omits.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><code>Assignment 1/algos.py</code></dt><dd>Solver, line searches, traces, and Newton stub.</dd></div>
+            <div><dt><code>Assignment 1/functions.py</code></dt><dd>Objectives, gradients, and Hessians.</dd></div>
+            <div><dt><code>Assignment 1/main.py</code></dt><dd>Cases, initial points, and result table.</dd></div>
+            <div><dt><code>Assignment 1/README.md</code></dt><dd>Archived coordinate table.</dd></div>
+            <div><dt><code>Assignment 1/plots/</code></dt><dd>Objective and gradient-norm figures.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>The complete driver uses Python 3.10+ and requires NumPy, Matplotlib, and PrettyTable.</li>
+<li>The plots stop at pre-update points. The inner line searches have no explicit trial cap.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/optimisation-methods/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A Racket compiler coursework archive from name binding to x86.">
+  <meta name="description" content="This course follows how a compiler turns short programs into instructions a computer can execute.">
   <meta name="color-scheme" content="dark light">
   <title>Compilers | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/compilers/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,63 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Compilers</h1>
-        <p class="lede">Racket coursework progresses from structural recursion to a compiler for mutation, loops, and vectors. The while pass table includes register allocation and x86 repair. The active vector driver ends at liveness.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Compilers">Private GitHub repository</a></nav>
+        <p class="lede">This course follows how a compiler turns short programs into instructions a computer can execute.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Compilers">
+        <ul role="list">
+          <li><a href="/learning/compilers/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/compilers/how-it-works/">How it works</a></li>
+          <li><a href="/learning/compilers/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Compilers">Private GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="Lowering a mutable loop">
-            <li><strong>Resolve bindings.</strong> <code>uniquify</code> renames bindings. <code>collect-set!</code> finds assigned names, and <code>uncover-get!</code> marks their reads.</li>
-            <li><strong>Lower the loop.</strong> <code>remove-complex-opera*</code> names nested operands. <code>explicate_effect</code> creates a condition header, body back edge, and exit continuation.</li>
-            <li><strong>Compute liveness.</strong> <code>analyze_dataflow</code> propagates live sets across the graph until they stabilize. The while pipeline uses them to build interference and allocate registers.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>Assignment-1/</code></dt><dd>Structural recursion, list grouping, and tests.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/compiler.rkt</code></dt><dd>Active vector pass table.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/LwhileCompile.rkt</code></dt><dd>While lowering, liveness, and backend.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/DebugL1Run-Tests.rkt</code></dt><dd>While interpreter tests.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/run-tests.rkt</code></dt><dd>Vector test driver.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/utilities.rkt</code></dt><dd>Shared AST types and test harness.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Trace a counter loop</h2>
-          <p>Start <code>i</code> at zero and increment it while <code>i &lt; 3</code>. The labels illustrate the control-flow blocks.</p>
-          <pre tabindex="0"><code>start: i = 0; jump loop
-loop:  if i &lt; 3 then jump body else jump exit
-body:  i = i + 1; jump loop
-exit:  return i</code></pre>
-          <p>Three iterations return 3. <code>i</code> stays live across the back edge because the header reads it again.</p>
-          <p class="provenance">Original manual trace based on the archived while passes.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Separate AST stages.</strong> Each pass has a smaller grammar and can be tested at its interpreter boundary. <span class="tradeoff">New constructs can affect several passes.</span></li>
-            <li><strong>Explicit blocks.</strong> Successor edges make liveness analysis possible. <span class="tradeoff">Every nested branch needs consistent labels and joins.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>The inspected vector pass table stops before register allocation and native code generation.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · Two names called x</summary>
-            <p>Start with outer x = 4. Evaluate (let x = 9 in x + 1) + x, where the inner x is scoped to the parenthesized expression.</p>
-            <ol><li>Draw a boundary around the inner binding&#x27;s scope.</li>
-<li>Rename the two bindings xOuter and xInner, and update each use.</li>
-<li>Evaluate your renamed expression and compare the result.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The inner addition reads xInner and produces 10. The final addition reads xOuter and adds 4, giving 14. Giving each binding a unique name makes the relationship explicit for later passes.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Imagine a loop that counts to three. A compiler can break it into steps that start at zero, check the number, add one, and return the result. The coursework shows how to lay out those steps and track the values the program needs to remember.</p>
+          <p class="reader-next"><a href="/learning/compilers/try-it/">Trace a counter loop →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare what happens to the same eight letters when you reverse the whole file or only its second half.">
+  <meta name="color-scheme" content="dark light">
+  <title>Operating Systems and Networks · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/operating-systems-and-networks/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/operating-systems-and-networks/">Operating Systems and Networks</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">Compare what happens to the same eight letters when you reverse the whole file or only its second half.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Operating Systems and Networks">
+        <ul role="list">
+          <li><a href="/learning/operating-systems-and-networks/">Overview</a></li>
+          <li><a href="/learning/operating-systems-and-networks/how-it-works/">How it works</a></li>
+          <li><a href="/learning/operating-systems-and-networks/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Operating-Systems-and-Networks">Private GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Reverse eight letters</h2>
+          <p>Whole-file output is <code>hgfedcba</code>. Part 2 of 2 outputs <code>hgfe</code>.</p>
+          <p class="provenance">Both C programs ran on Ubuntu under WSL.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>Use a disposable copy of <code>ASSIGNMENT_1</code> on Linux or WSL.</p>
+            <pre tabindex="0"><code>cc q1.c -o reverse-file
+cc q2.c -o reverse-part
+printf &#x27;%s&#x27; abcdefgh &gt; sample.bin
+./reverse-file sample.bin
+./reverse-part sample.bin 2 2
+printf &#x27;%s\n&#x27; &quot;$(cat Assignment/1_sample.bin)&quot;
+printf &#x27;%s\n&#x27; &quot;$(cat Assignment/2_sample.bin)&quot;</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · The vanishing message boundaries</summary>
+          <p>Each toy message starts with two ASCII digits giving its body length. A receiver gets three chunks in order: 04C, ODE03, and CAT. Which messages can it emit after each chunk?</p>
+          <ol><li>Read the first two digits and write down the number of body bytes still needed.</li>
+<li>At the end of each chunk keep any surplus bytes in a buffer.</li>
+<li>Repeat with the prefix and body of the second message.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>The first chunk yields no message. The second chunk completes CODE and leaves 03, the next length prefix, buffered. The third chunk completes CAT. The decoded messages are CODE and CAT regardless of the chunk boundaries.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

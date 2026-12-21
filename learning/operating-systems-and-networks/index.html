@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Reverse large files in chunks and check byte order and Unix permissions.">
+  <meta name="description" content="These tools reverse all or part of a file and show who has permission to read, change, or run it.">
   <meta name="color-scheme" content="dark light">
   <title>Operating Systems and Networks | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/operating-systems-and-networks/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,65 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Operating Systems and Networks</h1>
-        <p class="lede">Three C tools use POSIX descriptors to reverse a whole file or one part, then inspect owner, group, and other permission bits.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Operating-Systems-and-Networks">Private GitHub repository</a></nav>
+        <p class="lede">These tools reverse all or part of a file and show who has permission to read, change, or run it.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Operating Systems and Networks">
+        <ul role="list">
+          <li><a href="/learning/operating-systems-and-networks/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/operating-systems-and-networks/how-it-works/">How it works</a></li>
+          <li><a href="/learning/operating-systems-and-networks/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Operating-Systems-and-Networks">Private GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="How reversal works">
-            <li><strong>Choose a byte range.</strong> Use <code>lseek</code> to measure the file. The part tool selects one of its equal-sized spans using a one-based index.</li>
-            <li><strong>Reverse and append.</strong> Seek to the rightmost unread chunk, reverse its bytes, and write them sequentially.</li>
-            <li><strong>Move left.</strong> Repeat from the preceding chunk until the range is exhausted.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>ASSIGNMENT_1/q1.c</code></dt><dd>Whole-file reversal and offset control.</dd></div>
-            <div><dt><code>ASSIGNMENT_1/q2.c</code></dt><dd>Selected-part reversal.</dd></div>
-            <div><dt><code>ASSIGNMENT_1/q3.c</code></dt><dd>Permission checks via <code>stat</code> and <code>st_mode</code>.</dd></div>
-            <div><dt><code>ASSIGNMENT_1/file_genarator.c</code></dt><dd>Synthetic large-file input.</dd></div>
-            <div><dt><code>ASSIGNMENT_1/README.md</code></dt><dd>Notes on chunk size and references.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Run both reversal tools</h2>
-          <p>Use a disposable copy of <code>ASSIGNMENT_1</code> on Linux or WSL.</p>
-          <pre tabindex="0"><code>cc q1.c -o reverse-file
-cc q2.c -o reverse-part
-printf &#x27;%s&#x27; abcdefgh &gt; sample.bin
-./reverse-file sample.bin
-./reverse-part sample.bin 2 2
-printf &#x27;%s\n&#x27; &quot;$(cat Assignment/1_sample.bin)&quot;
-printf &#x27;%s\n&#x27; &quot;$(cat Assignment/2_sample.bin)&quot;</code></pre>
-          <p>Whole-file output is <code>hgfedcba</code>. Part 2 of 2 outputs <code>hgfe</code>.</p>
-          <p class="provenance">Both C programs ran on Ubuntu under WSL.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Chunked I/O.</strong> Reusable buffers keep the full input out of memory. <span class="tradeoff">Each chunk requires a seek. Smaller chunks increase syscall overhead.</span></li>
-            <li><strong>Separate permission inspection.</strong> <code>stat</code> reads file and directory permissions without scanning contents. <span class="tradeoff">Byte order requires its own check.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Reversal requires seekable input. Part sizes round down, leaving remainder bytes outside the selected spans.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The vanishing message boundaries</summary>
-            <p>Each toy message starts with two ASCII digits giving its body length. A receiver gets three chunks in order: 04C, ODE03, and CAT. Which messages can it emit after each chunk?</p>
-            <ol><li>Read the first two digits and write down the number of body bytes still needed.</li>
-<li>At the end of each chunk keep any surplus bytes in a buffer.</li>
-<li>Repeat with the prefix and body of the second message.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The first chunk yields no message. The second chunk completes CODE and leaves 03, the next length prefix, buffered. The third chunk completes CAT. The decoded messages are CODE and CAT regardless of the chunk boundaries.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>A file can be too large to read into memory all at once. To reverse it, the program starts at the end, reads one block, and flips that block before writing it out. It repeats the same steps on each earlier block.</p>
+          <p class="reader-next"><a href="/learning/operating-systems-and-networks/try-it/">Reverse eight letters →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build a minimum spanning tree across MPI ranks and compare it with Kruskal.">
+  <meta name="description" content="This project finds the cheapest way to connect every point in a network using the links available.">
   <meta name="color-scheme" content="dark light">
   <title>Distributed Minimum Spanning Tree | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/distributed-mst/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,68 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Distributed Minimum Spanning Tree</h1>
-        <p class="lede">This <code>mpi4py</code> project builds an MST by merging fragments along their lightest outgoing edges. A separate Kruskal program checks the total weight.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Distributed-MST">GitHub repository</a></nav>
+        <p class="lede">This project finds the cheapest way to connect every point in a network using the links available.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Distributed Minimum Spanning Tree">
+        <ul role="list">
+          <li><a href="/learning/distributed-mst/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/distributed-mst/how-it-works/">How it works</a></li>
+          <li><a href="/learning/distributed-mst/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Distributed-MST">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="How fragments merge">
-            <li><strong>Partition.</strong> Each rank loads its vertex range and starts with singleton fragments.</li>
-            <li><strong>Choose edges.</strong> Vertex owners send candidates to their fragment representative. Each representative selects the cheapest edge crossing its cut.</li>
-            <li><strong>Merge and report.</strong> Ranks broadcast selected merges, update a local copy of the disjoint set, and prune internal edges. Rank 0 gathers the tree and sums the weights.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/main.py">src/main.py</a></dt><dd>Candidate selection, MPI merges, and final report.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/graph.py">src/graph.py</a></dt><dd>Adjacency, rank ownership, and disjoint sets.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/utils.py">src/utils.py</a></dt><dd>MPI setup and argument checks.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/KruskalsAlgorithm.py">src/KruskalsAlgorithm.py</a></dt><dd>Centralized Kruskal baseline.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/data/test5.in">data/test5.in</a></dt><dd>Bundled adjacency input.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Run two ranks on four vertices</h2>
-          <p>From the repo root, supply one symmetric adjacency row per vertex. Install <code>mpi4py</code> and an MPI launcher.</p>
-          <pre tabindex="0"><code>cat &gt; stations.in &lt;&lt;&#x27;EOF&#x27;
-4
-1,1 2,6 3,7
-0,1 2,4
-0,6 1,4 3,2
-0,7 2,2
-EOF
-mkdir -p output
-mpiexec -n 2 python3 src/main.py stations.in
-python3 src/KruskalsAlgorithm.py stations.in</code></pre>
-          <p>Both programs report cost <code>7.0</code>. The edges are 0–1 (1), 2–3 (2), and 1–2 (4).</p>
-          <p class="provenance">Verified on Ubuntu under WSL with MPICH.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Local adjacency rows.</strong> Each rank scans only its share of edge records. <span class="tradeoff">Uneven degrees can imbalance the work.</span></li>
-            <li><strong>Replicated fragment state.</strong> Each rank can identify internal edges locally. <span class="tradeoff">Each rank stores every parent and synchronizes every round.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Use a connected, symmetric graph with at most one rank per vertex. Termination requires one global fragment.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · Connect four weather stations</summary>
-            <p>For an undirected network with AB = 1, BC = 2, CD = 3, AC = 4, and AD = 6, imagine the forest already contains fragments {A,B} and {C,D}. Which edge can join the fragments, and what is the resulting tree weight?</p>
-            <ol><li>List only edges crossing the boundary between the two fragments.</li>
-<li>Choose the lightest crossing edge.</li>
-<li>Add its weight to the weights of the two edges already kept.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The crossing edges are BC, AC, and AD. Pick BC at weight 2. The tree contains AB, BC, and CD, with total weight 6. The cut property justifies BC, and the result connects four vertices with three edges.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Imagine four stations you can join at different prices. Start with each station on its own. Groups look for their cheapest link to a different group, then join along those links. This eventually connects every station without a loop, forming a minimum spanning tree.</p>
+          <p class="reader-next"><a href="/learning/distributed-mst/try-it/">Connect four stations →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

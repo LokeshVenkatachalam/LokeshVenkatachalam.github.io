@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A C friend recommender built with AVL trees and a friendship graph.">
+  <meta name="description" content="Amigos suggests new contacts by comparing profiles and exploring the connections people have added.">
   <meta name="color-scheme" content="dark light">
   <title>Amigos | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/amigos/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,63 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Amigos</h1>
-        <p class="lede">Amigos is a C terminal recommender. It scores profiles for new users and follows directed friendships for connected users. On Linux, build with <code>make com</code>, then start with <code>make run</code>.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a></nav>
+        <p class="lede">Amigos suggests new contacts by comparing profiles and exploring the connections people have added.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Amigos">
+        <ul role="list">
+          <li><a href="/learning/amigos/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/amigos/how-it-works/">How it works</a></li>
+          <li><a href="/learning/amigos/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="Recommendation flow">
-            <li><strong>Look up the user.</strong> <code>recommendFriendsMenu</code> looks up the UID in <code>network-&gt;userList</code>.</li>
-            <li><strong>Score candidate profiles.</strong> <code>CompatiFriend</code> weights fields such as job and university. <code>countingSort</code> ranks the integer scores.</li>
-            <li><strong>Find reachable users by BFS.</strong> <code>recommendFriendsExistingUser</code> starts with direct friends, marks UIDs when queued, and returns reachable users beyond the direct links.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/main.c">main.c</a></dt><dd>Starts authentication, initializes the network, and opens the menu.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.h">utils/amigos.h</a></dt><dd>Declares profiles, the friendship graph, and its containers.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/interface.c">utils/interface.c</a></dt><dd>Routes menu actions.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.c">utils/amigos.c</a></dt><dd>Manages profiles, friendships, recommendations, and Graphviz export.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/friendlist.c">utils/friendlist.c</a></dt><dd>Implements AVL updates and traversal queues.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/tokencounter.c">utils/tokencounter.c</a></dt><dd>Recycles IDs in a min-heap.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Profile scores and AVL order</h2>
-          <p>Score two synthetic profiles, then insert directed links from UID 1 to 4, 2, and 3.</p>
-          <pre tabindex="0"><code>Before sorting: user 2 = 88, user 3 = 60
-After sorting: user 2, user 3
-AVL traversal enqueues: 2 3 4</code></pre>
-          <p>UID 2 ranks first. AVL rotations preserve sorted traversal.</p>
-          <p class="provenance">Executed repository C routines with GCC and synthetic records at commit <code>8b602ab</code>.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>UID array and AVL adjacency.</strong> Index profiles by UID and keep outgoing links balanced. <span class="tradeoff"><code>findFriend</code> can scan both branches, so lookup may be linear.</span></li>
-            <li><strong>Two ranking methods.</strong> Score profiles before friendships exist and use BFS once they do. <span class="tradeoff">Manual weights and graph proximity are heuristics.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>Profiles and links live in memory during the session.</li>
-<li>The score array assumes a fixed range.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The potluck introduction</summary>
-            <p>In a toy friendship graph, Asha knows Bo and Celia. Bo knows Dani, and Celia knows Dani and Eli. Suggest people at exactly two hops from Asha, then rank them by the number of mutual friends.</p>
-            <ol><li>Start with Asha’s direct neighbors.</li>
-<li>Take one more step from each neighbor, dropping Asha and her current friends.</li>
-<li>Count the distinct first-hop friends through whom each candidate is reached.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>Dani ranks first with two mutual friends, Bo and Celia. Eli ranks second with one, Celia. Two paths to Dani produce one candidate. This shared-neighbor score is the exercise’s rule. The repository supplies the graph-traversal case study.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>A new account has no connections to explore, so Amigos starts with details such as workplace and university. Once you add friends, it can follow their connections outward. That makes it possible to discover someone several steps away in the network.</p>
+          <p class="reader-next"><a href="/learning/amigos/try-it/">Rank two profiles and sort three friend IDs →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

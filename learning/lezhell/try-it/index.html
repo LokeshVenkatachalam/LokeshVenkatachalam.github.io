@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="In the tested run, changing folders affects the next command, and a separate program prints a short message.">
+  <meta name="color-scheme" content="dark light">
+  <title>LEZHELL · Try it | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/lezhell/try-it/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/lezhell/">LEZHELL</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Try it</h1>
+        <p class="lede">In the tested run, changing folders affects the next command, and a separate program prints a short message.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for LEZHELL">
+        <ul role="list">
+          <li><a href="/learning/lezhell/">Overview</a></li>
+          <li><a href="/learning/lezhell/how-it-works/">How it works</a></li>
+          <li><a href="/learning/lezhell/try-it/" aria-current="page">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/LEZHELL">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="worked-example" class="example">
+          <h2>Change folders and start a program</h2>
+          <p>The second <code>pwd</code> prints <code>/tmp</code>. <code>/bin/echo</code> prints <code>launched-child</code> from a foreground child.</p>
+          <p class="provenance">Verified on Ubuntu under WSL with Zig&#x27;s C compiler.</p>
+          <details>
+            <summary>Show the example details</summary>
+            <p>Build on Linux or WSL, then enter the final four commands at the LEZHELL prompt.</p>
+            <pre tabindex="0"><code>make com CFLAGS=&#x27;-Wall -Wno-error=implicit-function-declaration&#x27;
+./lezhell
+pwd
+cd /tmp
+pwd
+/bin/echo launched-child</code></pre>
+          </details>
+        </section>
+        <details class="exercise">
+          <summary>Quick exercise · The directory that would not move</summary>
+          <p>A toy shell starts in /courses. It launches a child to run cd /tmp, waits for that child to exit, and then runs pwd in the shell. Which directory appears?</p>
+          <ol><li>Write down the parent and child working directories immediately after launch.</li>
+<li>Apply the directory change to the child.</li>
+<li>Read pwd from the parent’s state after the child exits.</li></ol>
+          <details>
+            <summary>Reveal the worked answer</summary>
+            <p>The shell prints /courses. The child changed its own working directory to /tmp. Run cd directly in the shell process and a subsequent pwd prints /tmp.</p>
+          </details>
+        </details>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

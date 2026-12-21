@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find biconnected components using a spanning forest and an auxiliary graph.">
+  <meta name="description" content="This prototype explores how to divide a network into groups of links that offer alternate routes.">
   <meta name="color-scheme" content="dark light">
   <title>Tarjan–Vishkin Biconnectivity | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/section-links.js" defer></script>
 </head>
 <body class="learning-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -40,65 +41,21 @@
     <article>
       <header class="article-heading">
         <h1>Tarjan–Vishkin Biconnectivity</h1>
-        <p class="lede">A C++ biconnectivity prototype that groups original edges using DFS subtree bounds, an auxiliary graph, and disjoint sets.</p>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin">GitHub repository</a></nav>
+        <p class="lede">This prototype explores how to divide a network into groups of links that offer alternate routes.</p>
       </header>
+      <nav class="project-nav" aria-label="Pages for Tarjan–Vishkin Biconnectivity">
+        <ul role="list">
+          <li><a href="/learning/tarjan-vishkin/" aria-current="page">Overview</a></li>
+          <li><a href="/learning/tarjan-vishkin/how-it-works/">How it works</a></li>
+          <li><a href="/learning/tarjan-vishkin/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin">GitHub repository</a>
+      </nav>
 
       <div class="article-layout">
-        <div class="article-copy">
-        <section id="how-it-works" class="technical-section">
-          <h2>How it works</h2>
-          <ol id="execution-flow" class="execution-flow" aria-label="From edge IDs to blocks">
-            <li><strong>Index original edges.</strong> Assign an ID to each undirected edge and initialize one disjoint-set entry per ID.</li>
-            <li><strong>Walk the DFS forest.</strong> Record parent edges, discovery times, subtree sizes, and reachable low/high bounds.</li>
-            <li><strong>Link related edges.</strong> <code>build_auxiliary_graph</code> uses endpoint intervals and reachable bounds to add auxiliary links and merge their edge IDs.</li>
-          </ol>
-        </section>
-        <section id="files" class="technical-section">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin.cpp">Tarjan-Vishkin.cpp</a></dt><dd>Graph input, DFS, auxiliary relations, and disjoint sets.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin%20Algorithm.pdf">Tarjan-Vishkin Algorithm.pdf</a></dt><dd>Algorithm notes.</dd></div>
-            <div><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/README.md">README.md</a></dt><dd>Repository overview.</dd></div>
-            <div><dt><a href="https://users.umiacs.umd.edu/~vishkin/TEACHING/ENEE759KS12/TV85.pdf">An Efficient Parallel Biconnectivity Algorithm</a></dt><dd>Tarjan and Vishkin&#x27;s parallel algorithm and analysis.</dd></div>
-          </dl>
-        </section>
-        <section id="worked-example" class="technical-section example">
-          <h2>Two loops and one dead end</h2>
-          <p>Index the edges in the order shown.</p>
-          <pre tabindex="0"><code>e0=0–1  e1=1–2  e2=2–3  e3=3–0
-e4=2–4  e5=4–5  e6=5–2  e7=5–6
-
-Expected edge blocks
-{e0, e1, e2, e3}
-{e4, e5, e6}
-{e7}</code></pre>
-          <p>The cycles share articulation vertex 2 and belong to separate blocks. Vertex 5 is also an articulation point. Edge e7 is the only bridge.</p>
-          <p class="provenance">Hand-worked trace of the paper&#x27;s edge-block objective.</p>
-        </section>
-        <section id="engineering-decisions" class="technical-section">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Group edges by ID.</strong> An articulation vertex can belong to multiple blocks without merging them. <span class="tradeoff">The code must retain each edge&#x27;s endpoints.</span></li>
-            <li><strong>Auxiliary links plus disjoint sets.</strong> Auxiliary links explain joins. Set representatives identify groups. <span class="tradeoff">The prototype stores both representations.</span></li>
-          </ul>
-          <div id="known-limits" class="known-limits">
-            <h3>Limits</h3>
-            <ul><li>The prototype uses serial DFS and union–find. The paper describes a parallel algorithm.</li>
-<li>The input vectors are accessed before sizing, both tree-edge orientation branches assign the same order, and the driver never prints memberships.</li></ul>
-          </div>
-        </section>
-          <details>
-            <summary>Try it · The footpath that joins two cycles</summary>
-            <p>A park has triangles ABC, BCD, and DEF. The first two share the edge BC, and the last shares only junction D with the rest. How should the path segments be grouped into biconnected blocks?</p>
-            <ol><li>Check whether deleting B or C disconnects A from D in the first two triangles.</li>
-<li>Delete D and find what happens to E and F.</li>
-<li>List the edges in each block and check whether any one edge is a bridge.</li></ol>
-            <details>
-              <summary>Reveal the worked answer</summary>
-              <p>The first two triangles form one block {AB, BC, CA, BD, CD}, since A can reach D through B or C. Triangle DEF forms the second block {DE, EF, FD}, with D in both blocks. D is the only articulation vertex. Every edge lies on a cycle, so there are no bridges.</p>
-            </details>
-          </details>
+        <div class="article-copy overview-copy">
+          <p>Imagine two walking loops that meet at a single junction, with a short trail branching off one loop. Closing the junction can separate the loops. The method groups the paths themselves, so the loops can belong to distinct groups even though they meet at the same point.</p>
+          <p class="reader-next"><a href="/learning/tarjan-vishkin/try-it/">Two loops and one dead end →</a></p>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
         <section>

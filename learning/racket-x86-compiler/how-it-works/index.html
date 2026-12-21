@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="This compiler turns a small language with variables, loops, and numbered collections called vectors into instructions for 64-bit x86 processors. Its tests check the results at intermediate stages and link the finished instructions with C code that helps the program run.">
+  <meta name="color-scheme" content="dark light">
+  <title>Racket to x86-64 Compiler · How it works | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/how-it-works/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/racket-x86-compiler/">Racket to x86-64 Compiler</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>How it works</h1>
+        <p class="lede">This compiler turns a small language with variables, loops, and numbered collections called vectors into instructions for 64-bit x86 processors. Its tests check the results at intermediate stages and link the finished instructions with C code that helps the program run.</p>
+      </header>
+      <nav class="project-nav" aria-label="Pages for Racket to x86-64 Compiler">
+        <ul role="list">
+          <li><a href="/learning/racket-x86-compiler/">Overview</a></li>
+          <li><a href="/learning/racket-x86-compiler/how-it-works/" aria-current="page">How it works</a></li>
+          <li><a href="/learning/racket-x86-compiler/try-it/">Try it</a></li>
+        </ul>
+        <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">GitHub repository</a>
+      </nav>
+      <div class="article-copy reading-column">
+        <section id="how-it-works">
+          <h2>From vector expression to x86</h2>
+          <ol id="execution-flow" class="execution-flow">
+            <li><strong>Make room for the vector.</strong> In <code>expose-allocation-vector</code>, work out the values first, check that memory has room, then reserve space and fill each numbered slot.</li>
+            <li><strong>Give each value a home.</strong> Break the program into labeled blocks and draft x86 instructions. Track which values are still needed, then assign them to processor registers or temporary space on the stack.</li>
+            <li><strong>Finish the machine instructions.</strong> Fix instruction combinations the processor cannot accept, add entry and exit instructions, and link with <code>runtime.o</code> for memory management and other support.</li>
+          </ol>
+        </section>
+        <section id="engineering-decisions">
+          <h2>Design decisions</h2>
+          <ul>
+            <li><strong>Named passes and interpreters.</strong> Compare semantics after rewriting the program. <span class="tradeoff">Each stage needs its own input grammar.</span></li>
+            <li><strong>Tagged headers and a root stack.</strong> The collector can follow live vector pointers. <span class="tradeoff">Generated tags, spill locations, and the runtime must agree.</span></li>
+          </ul>
+        </section>
+        <section id="files">
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/compiler.rkt">compiler.rkt</a></dt><dd>Pass registry and compiler implementation.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/utilities.rkt">utilities.rkt</a></dt><dd>AST types and native test harness.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/run-tests.rkt">run-tests.rkt</a></dt><dd>Selects vector tests.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/interp-Cvec.rkt">interp-Lvec.rkt and interp-Cvec.rkt</a></dt><dd>Interpreters for vector and control-flow representations.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/runtime.c">runtime.c</a></dt><dd>Managed heap, garbage collection, and I/O.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/tests/vectors_test_2.rkt">tests/vectors_test_2.rkt</a></dt><dd>Creates a vector with 20 and 22 and adds the slots.</dd></div>
+          </dl>
+        </section>
+        <section id="known-limits">
+          <h2>Limits</h2>
+          <ul><li>Run <code>make test</code> with Racket, its <code>graph</code> package, and GCC on x86-64 to check native output.</li></ul>
+        </section>
+        <p class="reader-next"><a href="/learning/racket-x86-compiler/try-it/">Follow the example →</a></p>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>
