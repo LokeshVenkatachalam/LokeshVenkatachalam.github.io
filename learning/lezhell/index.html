@@ -44,29 +44,83 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Process lifecycle</li>
 <li>Shell built-ins</li>
 <li>Job control</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/LEZHELL">Source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>Which process owns the directory?</h2>
-          <p>The dispatcher separates built-in commands such as cd and pwd from external programs. A working directory is process state. A cd built-in can update the shell’s directory for future commands because it runs in the shell process. A directory change confined to a child disappears from the user’s perspective when that child finishes.</p>
-          <ul><li>Compare the dispatcher in lezhell.c with the built-in command modules.</li>
-<li>Model the current directory as part of the shell’s state diagram.</li>
-<li>Compare a change to the current directory with an external command that only reads it.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">A Linux shell prototype in C. It constructs its own prompt, tokenizes command lines, dispatches built-ins in-process, and can launch external programs with fork and execvp. The code is useful for studying which state belongs to the shell itself and which work delegates to children. The current prototype detects pipe and redirection syntax without dispatching those operations.</p>
+          <section>
+            <h3>Trace the input loop and command dispatch</h3>
+            <p>main in lezhell.c initializes the display prefix and records the startup directory before repeatedly calling run. run prints the prompt, reads one line with getline, separates semicolon-delimited commands, and passes ordinary commands to run1. run1 tokenizes on whitespace, checks the built-in names, and delegates unknown command names to functions in function.c.</p>
+            <ul><li>The prompt obtains the current working directory from getcwd and shows a compact path under the shell&#x27;s recorded startup directory.</li>
+<li>The tokenizer splits on simple whitespace and semicolons. Quote handling and expansion would require additional parsing rules.</li>
+<li>Semicolon dispatch is a way to trace more than one command through the same shell state.</li></ul>
+          </section>
+          <section>
+            <h3>Keep directory changes in the shell process</h3>
+            <p>cd.c calls chdir in the shell process and records the previous and current working directories after success. pwd.c obtains the working directory of the process in which it runs. This gives a visible class of state-changing shell operations that must run as built-ins. A forked child can change its own directory, while the original command loop would stay where it was.</p>
+            <ul><li>Run cd followed by pwd to see persistent state between two commands.</li>
+<li>The startup directory is a property of this shell session. cd with no argument returns there in the implementation.</li>
+<li>Other in-process commands include echo, directory listing, process information, and job-control commands.</li></ul>
+          </section>
+          <section>
+            <h3>Launch external programs and track jobs</h3>
+            <p>function.c scans for a standalone ampersand token and chooses foreground or background behavior. In both cases fork creates a child, and execvp in that child replaces its process image with the external command. The foreground path waits with waitpid. The background path returns to the prompt, records a job entry, and registers a SIGCHLD handler that can mark exited children.</p>
+            <ul><li>A process ID refers to a running or exited process. The shell&#x27;s job number is a separate index into its own list.</li>
+<li>jobs.c reads Linux procfs metadata when preparing job listings.</li>
+<li>fg.c and bg.c contain the job-transition handlers, distinct from the general command execution path.</li></ul>
+          </section>
+          <section>
+            <h3>Separate recognized syntax from implemented behavior</h3>
+            <p>piping.c contains detection routines, while calls to the pipeline and redirection execution paths are commented out in the active dispatcher. A command containing a pipe therefore reaches a diagnostic branch. This boundary makes a useful extension point for a learner. A real pipeline must create pipe endpoints, connect the children&#x27;s descriptors, and close unused copies so readers receive end of stream.</p>
+            <ul><li>Use plain built-in and external commands for the demonstration below.</li>
+<li>Read the active branches in lezhell.c to distinguish a recognition message from command execution.</li>
+<li>A two-process pipeline is a useful design exercise in descriptor ownership, even when the current dispatcher only recognizes its syntax.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Follow a job through its lifecycle</h2>
-          <p>LEZHELL has modules for listing and moving jobs between foreground and background. A shell’s job table connects user-facing job identifiers with process state. The shell can remain responsive while a background job runs, and it can collect child status when the child stops or exits.</p>
-          <ul><li>Draw running, stopped, and finished as separate job states.</li>
-<li>Explain which state transitions should give the prompt back to the user.</li>
-<li>Read the waitpid manual to see which child status changes a parent can observe.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>From prompt to next prompt</h2>
+          <ol class="execution-flow"><li><strong>Read</strong><p>run obtains one line and identifies command segments.</p></li>
+<li><strong>Classify</strong><p>run1 tokenizes a segment and selects a built-in or the external runner.</p></li>
+<li><strong>Execute</strong><p>Built-ins act inside the shell. An external command runs in a child, and the foreground path waits for it.</p></li>
+<li><strong>Continue</strong><p>The next prompt reflects shell state, while job metadata tracks children launched in the background.</p></li></ol>
         </section>
-        <section>
-          <h2>Sketch a two-command pipeline</h2>
-          <p>The source detects a pipe token, while the pipeline call in the dispatcher is commented out. A complete pipeline would arrange for the producer’s standard output to reach the consumer’s standard input through a pipe. Learning the descriptor lifecycle explains how a reader can tell that the writer is done.</p>
-          <ul><li>Draw the pipe’s read and write ends and assign one end to each command.</li>
-<li>Follow the extra descriptor copies left in the parent and children after launch.</li>
-<li>Explain why the consumer sees end-of-file only after every copy of the write end closes.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/lezhell.c">lezhell.c</a></dt><dd>Shell initialization, prompt, command-line tokenization, and built-in dispatch.</dd><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/cd.c">cd.c</a></dt><dd>Session directory changes and tracking of the previous working directory.</dd><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/function.c">function.c</a></dt><dd>External program launch and foreground/background execution paths.</dd><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/jobs.c">jobs.c</a></dt><dd>Job status, procfs inspection, and listing.</dd><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/piping.c">piping.c</a></dt><dd>Pipe and redirection detection and prototype piping work.</dd><dt><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/Makefile">Makefile</a></dt><dd>Source list and com target to compile the shell without starting it.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Observe one built-in and one external program</h2>
+          <p>On Linux or WSL with GCC and Make, use the following build command from the repository root. After the shell prompt appears, enter each of the last four lines inside LEZHELL. Use Ctrl+C to leave this interactive walkthrough. The build flag keeps legacy implicit declarations at warning level on stricter compilers.</p>
+          <pre tabindex="0"><code>make com CFLAGS=&#x27;-Wall -Wno-error=implicit-function-declaration&#x27;
+./lezhell
+pwd
+cd /tmp
+pwd
+/bin/echo launched-child</code></pre>
+          <p><strong>Result.</strong> The first pwd printed the shell&#x27;s launch directory. The second printed /tmp. The last command printed launched-child through the foreground execution path. The observed directory change persisted for the next built-in.</p>
+          <p class="provenance">Verified run in Ubuntu on WSL using a Linux binary compiled from the repository&#x27;s C sources with Zig&#x27;s C compiler and the compatibility flag shown above. Terminal prompt and machine identifiers were omitted from the captured output.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Dispatch state-changing commands as built-ins</h3>
+            <p>Changes to the current directory belong to the session that will read the next command.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The in-process dispatcher has to maintain parsing and state for each built-in.</p>
+          </div>
+          <div class="decision">
+            <h3>Use fork/execvp and separate waiting behavior</h3>
+            <p>External programs can execute without replacing the shell, and waiting can follow foreground or background intent.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Correct foreground and background lifecycle handling also requires careful terminal, signal, and child-state coordination.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>Pipe and redirection syntax currently reaches a diagnostic branch in the active dispatcher.</li>
+<li>The procfs-dependent commands are Linux-specific. Build and test from source on Linux or WSL.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +136,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From prompt to next prompt</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Observe one built-in and one external program</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/LEZHELL">GitHub repository</a></li>

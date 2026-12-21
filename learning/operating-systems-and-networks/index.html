@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Follow a byte from a C program to a file or a network stream. The repository&#x27;s systems programming work provides a starting point for exploring descriptors, buffered I/O, and the boundary between an operating system and an application.">
+  <meta name="description" content="A C systems lab on reversing large files in chunks, verifying byte order, and interpreting Unix permissions.">
   <meta name="color-scheme" content="dark light">
   <title>Operating Systems and Networks | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/operating-systems-and-networks/">
@@ -40,33 +40,88 @@
     <article>
       <header class="article-heading">
         <h1>Operating Systems and Networks</h1>
-        <p class="lede">Follow a byte from a C program to a file or a network stream. The repository&#x27;s systems programming work provides a starting point for exploring descriptors, buffered I/O, and the boundary between an operating system and an application.</p>
+        <p class="lede">A C systems lab on reversing large files in chunks, verifying byte order, and interpreting Unix permissions.</p>
         <ul class="topics" aria-label="Topics" role="list"><li>Systems programming in C</li>
 <li>File and stream I/O</li>
 <li>TCP message framing</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Operating-Systems-and-Networks">Private source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>What the kernel keeps track of</h2>
-          <p>A process uses a file descriptor to refer to an open resource. The integer is an index into that process&#x27;s descriptor table. Open regular files, pipes, and sockets can share a familiar read and write interface while giving those operations different semantics.</p>
-          <ul><li>An open regular file has a current byte offset. A pipe has a buffer and delivers bytes in order.</li>
-<li>A reader tracks the actual number of bytes returned by each successful call. For a positive requested length, a zero-byte result indicates end of file or end of stream.</li>
-<li>Closing a descriptor releases that process&#x27;s reference. An underlying resource can remain open while another descriptor still refers to it.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">A C systems-programming exercise in reversing a file through POSIX descriptors, narrowing that reversal to one selected part, and examining metadata and permissions. The code is centered on seekable files and directories. Its useful lesson is to follow the file offset and buffer at every read, rather than treating a file as one string.</p>
+          <section>
+            <h3>Take ownership of descriptors and offsets</h3>
+            <p>In q1.c, main opens the input read-only, creates the output in the assignment output directory, and obtains the input length by seeking to the end. It picks a chunk size from the input length with a minimum of 256 bytes, computes the tail span, and positions the input descriptor at the first chunk it will read. The input offset is part of the execution state. The output is appended sequentially through its own descriptor.</p>
+            <ul><li>lseek measures and repositions within a seekable file. A pipe or socket requires a different design.</li>
+<li>The code uses separate read and write buffers, making the local reversal visible.</li>
+<li>Reading the last chunk first reverses chunk order. Reversing bytes inside each chunk also reverses the contents within that chunk.</li></ul>
+          </section>
+          <section>
+            <h3>Walk backward while writing forward</h3>
+            <p>Each q1.c iteration reads the current span, writes its bytes in reverse order, and moves the input position back toward the preceding span. The last span may be shorter than the steady-state chunk size. Progress is computed from the amount of the input traversed. Independently checking output length and testing tiny hand-checked inputs are useful checks before moving to large files.</p>
+            <ul><li>Input state is the current span&#x27;s start and length. Output state is how many bytes have been written.</li>
+<li>Byte reversal treats text and binary inputs the same. Reversing UTF-8 bytes does not preserve Unicode characters.</li>
+<li>Record actual byte counts for robust I/O and keep display progress separate from the output artifact.</li></ul>
+          </section>
+          <section>
+            <h3>Restrict the same operation to one part</h3>
+            <p>q2.c adds a part count and a one-based part index. It derives a fixed part length using integer division, locates the right edge of that part, and runs the chunk algorithm only for its byte range. For a divisible input, eight bytes partitioned into two parts produce boundaries [0, 4) and [4, 8). The application of the algorithm to an interval makes the start position and termination count part of the specification.</p>
+            <ul><li>The selected part is defined by byte offsets, independent of text lines.</li>
+<li>The current division uses equal floor-sized spans. Remainder handling needs an explicit policy for a general-purpose tool.</li>
+<li>A numerator, denominator, and valid selection range are distinct invariants before seeking.</li></ul>
+          </section>
+          <section>
+            <h3>Inspect permissions independently of bytes</h3>
+            <p>q3.c switches from data movement to metadata. It calls stat for the output directory and file paths, then tests read, write, and execute bits for owner, group, and others. This direction is complementary to the earlier programs. A file can have the expected contents and still have an unsuitable permission mode, while a metadata report cannot verify file-byte ordering on its own.</p>
+            <ul><li>st_mode carries the bits the program prints.</li>
+<li>Directory execute permission controls traversal and has a different practical meaning from file execution.</li>
+<li>These POSIX permissions describe an object in its filesystem context, separately from what the reversal wrote inside it.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Read in chunks, parse in records</h2>
-          <p>Treat I/O and parsing as two separate jobs. The I/O loop moves bytes into a buffer. The parser consumes complete records and saves a partial record for the next chunk. This separation makes small, reproducible test cases possible.</p>
-          <ul><li>Feed the same input to a parser as one large chunk, then as many single-byte chunks. The resulting records should agree.</li>
-<li>Decide whether a file format permits a final record without a delimiter before writing the end-of-file behavior.</li>
-<li>Test an empty input, a delimiter on a chunk boundary, and a record larger than the initial buffer.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>What happens to the offsets</h2>
+          <ol class="execution-flow"><li><strong>Measure the interval</strong><p>Open the input and calculate [start, end) for the whole file or the selected part.</p></li>
+<li><strong>Read the rightmost span</strong><p>Seek to max(start, end minus chunk size), then read through the current cursor.</p></li>
+<li><strong>Reverse and append</strong><p>Reverse the bytes of the span and append them to the output file.</p></li>
+<li><strong>Step left</strong><p>Replace the right boundary with the span&#x27;s start and repeat until it meets the interval&#x27;s left boundary.</p></li></ol>
         </section>
-        <section>
-          <h2>From bytes to messages</h2>
-          <p>TCP provides applications with a reliable, ordered byte stream. A write by one peer can reach the receiver across several reads, and several writes can arrive together. A record protocol defines which bytes belong to each message.</p>
-          <ul><li>A length prefix works for arbitrary payload bytes. A delimiter works when the format forbids it inside the payload or defines escaping.</li>
-<li>A length-prefixed parser needs to handle both a partial prefix and a partial body.</li>
-<li>Keep buffering bounded and decide how to handle an end-of-stream in the middle of a message.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><code>ASSIGNMENT_1/q1.c</code></dt><dd>Whole-file reversal, two byte buffers, and offset movement.</dd><dt><code>ASSIGNMENT_1/q2.c</code></dt><dd>Selected-part reversal using part count and part number.</dd><dt><code>ASSIGNMENT_1/q3.c</code></dt><dd>Directory and file checks using POSIX metadata and mode bits.</dd><dt><code>ASSIGNMENT_1/file_genarator.c</code></dt><dd>Synthetic large-file input generator for the coursework.</dd><dt><code>ASSIGNMENT_1/README.md</code></dt><dd>Original notes about chunk-size tradeoffs and reading references.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Run the file reversal tools</h2>
+          <p>With access to the course repository, run these commands in a disposable copy of its ASSIGNMENT_1 directory on Linux or WSL. The input is newly authored and contains eight bytes with no final newline. The second command reverses just the last four bytes because it selects part two of two.</p>
+          <pre tabindex="0"><code>cc q1.c -o reverse-file
+cc q2.c -o reverse-part
+printf &#x27;%s&#x27; abcdefgh &gt; sample.bin
+./reverse-file sample.bin
+./reverse-part sample.bin 2 2
+printf &#x27;%s\n&#x27; &quot;$(cat Assignment/1_sample.bin)&quot;
+printf &#x27;%s\n&#x27; &quot;$(cat Assignment/2_sample.bin)&quot;</code></pre>
+          <p><strong>Result.</strong> The first output file contained hgfedcba. The second contained hgfe. This verifies both the whole-file and selected-part execution paths on the original C programs.</p>
+          <p class="provenance">Both source files were compiled for Linux and run in Ubuntu on WSL against the example input. The published command sequence reproduces the checked cases with a POSIX C compiler.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Use bounded, reusable chunks</h3>
+            <p>The program does not need to fit the whole file in memory at once and can control the number of read/write operations.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The algorithm needs a seekable source and pays a read-offset change per span. Very small buffers increase I/O-call overhead.</p>
+          </div>
+          <div class="decision">
+            <h3>Put metadata checks in a separate utility</h3>
+            <p>Permission inspection can run independently of data transformation and illustrates a distinct POSIX API.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> A permission report does not establish content correctness. Verify byte order with an independent comparison.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The source archive centers on file-system operations and metadata.</li>
+<li>Use the repository code as coursework and validate empty files, partial I/O, malformed part arguments, and non-divisible ranges before adapting it to general-purpose use.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +137,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">What happens to the offsets</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Run the file reversal tools</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Operating-Systems-and-Networks">Private GitHub repository</a></li>

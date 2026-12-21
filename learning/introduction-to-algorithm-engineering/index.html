@@ -44,29 +44,88 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Graph connectivity</li>
 <li>Cache locality</li>
 <li>Experimental evaluation</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">Source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>When the memory layout changes the race</h2>
-          <p>The course outline pairs cache-aware and cache-oblivious algorithms with blocked matrix multiplication and sorting. Two implementations can perform the same arithmetic and still spend very different amounts of time waiting for data.</p>
-          <ul><li>Blocking reuses a tile while its rows and columns are close to the processor.</li>
-<li>A recursive decomposition can create smaller working sets without naming a cache size.</li>
-<li>Measure several input sizes so a cache boundary has a chance to show up in the results.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">This spring 2022 course archive connects algorithm design to the costs of moving data. Two executable assignments make that concrete. A file-backed sample sort moves records into temporary buckets, and a matrix multiplication experiment compares ordinary row reads with tiled accumulation. The graph notes and biconnectivity project give a second perspective on turning a mathematical invariant into a data structure and a testable implementation.</p>
+          <section>
+            <h3>Sample sort stores its state in files</h3>
+            <p>The sorter opens the caller&#x27;s input in read/write mode and uses one-based record indices inside a half-open interval. The implementation computes record offsets from an 11-byte header and a seven-byte record. Each record is six zero-padded digits followed by a line feed. That format lets the code sample any position directly without first loading the dataset into a Python list.</p>
+            <ul><li>int_line parses one fixed-width numeric record.</li>
+<li>samplesort receives the start and end of the active file region and seeks to its first record.</li>
+<li>The small-region case reads the region into a short Python list, sorts it, and overwrites the same region.</li></ul>
+          </section>
+          <section>
+            <h3>Partition once, then recurse inside the rewritten intervals</h3>
+            <p>Above the cutoff, samplesort draws pivot positions from the active interval, reads their values, and sorts those values to form bucket boundaries. It makes a sequential pass over the interval, skips the records already chosen as pivots, and uses bin_Search to assign the rest to temporary files. The copy-back pass writes the buckets and interleaves the saved pivots. It records the resulting offsets before making recursive calls, so every recursive call reads a contiguous subinterval of the original file.</p>
+            <ul><li>For the supplied nonnegative key domain, the initial and final sentinel values bound the bucket search.</li>
+<li>With p pivots there are p + 1 temporary bucket files, reused at each partition step.</li>
+<li>Sampling aims to divide work across buckets. Duplicate or skewed keys can still concentrate records in one bucket.</li></ul>
+          </section>
+          <section>
+            <h3>Matrix multiplication moves the same operands in different orders</h3>
+            <p>In the visible unblocked matrix script, the second input is transposed in place so a dot product can combine two contiguous rows from the files. The tiled path in the source divides the work into output tiles and shared-dimension tiles, loads a pair of small operand blocks, and adds their product to the output tile. Both follow the same equation C[i,j] = sum over k of A[i,k] × B[k,j]. Their difference is where partial sums and input values are held while that equation is evaluated.</p>
+            <ul><li>Transposition makes values from a column of the original B contiguous in its transposed representation.</li>
+<li>Tiling reuses values already loaded in a block across several products, and clips edge tiles when the dimensions do not divide evenly.</li>
+<li>The small plot script contains recorded timings for N = 250, 500, and 750 and four configurations. For N = 250 it records about 6.19 seconds without blocking and 3.51 seconds for the N/4 tile configuration. These are archived results, with no new timing inferred from the plot.</li></ul>
+          </section>
+          <section>
+            <h3>Use the graph notes alongside the implementation</h3>
+            <p>The course outline lists graph diameter, biconnected components, ear decomposition, shortest paths, and spanners as separate engineering problems. Biconnected.md is a useful bridge from the lecture notes to the BCC project. Read it alongside the implementation&#x27;s DFS order, low values, and component boundaries, then build a graph small enough to establish the expected answer independently.</p>
+            <ul><li>The high-level outline gives the sequence and links the topics into the course archive.</li>
+<li>The shortest-path and ear-decomposition notes provide compact starting points for those topics.</li>
+<li>The linked BCC project contains code with a concrete stdin format and output that can be checked independently.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Find the fragile part of a graph</h2>
-          <p>The biconnectivity and ear-decomposition notes ask how a graph stays connected after a failure. An articulation vertex changes the connectivity of a graph when removed. Finding one requires looking beyond the degree of an individual vertex.</p>
-          <ul><li>Contrast the removal of a single vertex with the removal of a bridge edge.</li>
-<li>Trace a depth-first search and track where a subtree can reach an ancestor.</li>
-<li>Use the linked BCC project to connect the definitions to actual implementations.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>From random access to sorted records</h2>
+          <ol class="execution-flow"><li><strong>Read the fixed-width header</strong><p>Read the record count and prepare one temporary bucket for each interval between pivots.</p></li>
+<li><strong>Arrange pivot boundaries</strong><p>Draw record positions, seek to their values, and sort the values independently of their original positions.</p></li>
+<li><strong>Distribute and splice</strong><p>Sweep the interval, write non-pivot records to their buckets, then rewrite the region in increasing bucket order with pivots between buckets.</p></li>
+<li><strong>Finish small regions</strong><p>Repeat within those rewritten ranges. The cutoff uses the larger of three and the pivot count.</p></li></ol>
         </section>
-        <section>
-          <h2>Choose what to preserve</h2>
-          <p>The notes on all-pairs shortest paths and the outline&#x27;s treatment of graph spanners offer two ways to think about distance. All-pairs shortest paths computes distances, while a spanner retains a sparse set of edges under a bound on distance distortion.</p>
-          <ul><li>State the input and weight assumptions before selecting a shortest-path algorithm.</li>
-<li>For a spanner, assess both the edge count and the stretch guarantee.</li>
-<li>Include a correctness check and an explicit baseline with each timing comparison.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%201/q3/samplesort.py">Assignment/Assignment 1/q3/samplesort.py</a></dt><dd>File parser, bucket search, random pivot selection, rewrite, and recursion.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%201/q3/generate_input.py">Assignment/Assignment 1/q3/generate_input.py</a></dt><dd>Fixture generator and record padding. Its count line has a different width from the sorter&#x27;s offset assumption.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%202/q1/README.md">Assignment/Assignment 2/q1/README.md</a></dt><dd>Original matrix experiment invocation and notes for switching blocking modes.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Assignment/Assignment%202/q1/graph.py">Assignment/Assignment 2/q1/graph.py</a></dt><dd>Plots the stored timings by matrix dimension and tile size.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Class%20Notes/Biconnected.md">Class Notes/Biconnected.md</a></dt><dd>Lecture notes for reading the separate graph project.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>An eight-record sorting run</h2>
+          <p>An in-memory file harness ran the repository sorter with two pivots, Python&#x27;s random seed 17, and eight synthetic records. Values 6 and 4 at one-based positions 7 and 8 became pivot values 4 and 6 after sorting. Both outer buckets had three records and fit the small-region cutoff.</p>
+          <pre tabindex="0"><code>Input header: 0000000008
+Input values: 9 1 8 2 7 3 6 4
+Pivot values: 4 6
+Bucket values: [1, 2, 3] | [] | [9, 8, 7]
+Final values: 1 2 3 4 6 7 8 9</code></pre>
+          <p><strong>Result.</strong> The actual program rewrote all eight records in increasing order and preserved the padded output format.</p>
+          <p class="provenance">Executed the original Python sorter with virtual file handles, a fixed random seed, and a synthetic input header matched to the code&#x27;s offset calculation.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Fixed-width numeric records</h3>
+            <p>Index-to-byte-offset arithmetic makes pivot access direct and lets the sorter overwrite intervals in place.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The source depends on exact field width and line endings. Variable-width text changes the offsets.</p>
+          </div>
+          <div class="decision">
+            <h3>Temporary files for buckets</h3>
+            <p>The main partition pass does not need to hold the active partition in a single Python list.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Per-record bucket appends and copying back introduce extra file traffic.</p>
+          </div>
+          <div class="decision">
+            <h3>Transposition and tiled multiplication</h3>
+            <p>The experiment exposes memory locality while preserving the same mathematical computation.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The transpose rewrites an input and needs scratch copies for reproducible trials. Tile size deserves measurement on the actual workload.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>Use copies of inputs for both the in-place sort and the matrix transpose.</li>
+<li>The sample generator writes an unpadded count line, while the sorter seeks past an 11-byte header. Match the fixture layout explicitly before running the checked-in sorter.</li>
+<li>The archived plot is an assignment result. Hardware, operating-system caching, and file layout can change the comparison.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +141,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From random access to sorted records</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">An eight-record sorting run</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">GitHub repository</a></li>

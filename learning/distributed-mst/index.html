@@ -44,29 +44,87 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Graph cuts</li>
 <li>Minimum spanning trees</li>
 <li>MPI coordination</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Distributed-MST">Source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>A safe choice across a cut</h2>
-          <p>Consider a connected, undirected, weighted graph. An MST spans all vertices with minimum total weight. Under distinct weights, the lightest edge across any cut belongs to the unique MST. For a fragment, checking only the edges leaving it turns a global search into a local proposal with a correctness argument.</p>
-          <ul><li>Begin with every vertex in its own fragment.</li>
-<li>List edges with one endpoint in the fragment and one outside it.</li>
-<li>Draw the chosen edge before merging, then redraw the fragment boundary and recompute the next proposal.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">A Python and mpi4py implementation of fragment-based minimum spanning tree construction, paired with a centralized Kruskal baseline. Each rank stores adjacency for a contiguous vertex range. It proposes the cheapest edge leaving each fragment, shares fragment merges, and updates a mirrored disjoint-set structure. The source makes the MST cut rule visible alongside the cost of coordinating it across ranks.</p>
+          <section>
+            <h3>Read one graph, store different adjacency rows</h3>
+            <p>Graph.__init__ reads the vertex count from the first line of the .in file, computes the rank&#x27;s start vertex and row count, and materializes only those rows as neighbor-and-weight tuples. Each row&#x27;s position is its zero-based vertex ID. Graph.VertexProperties keeps a neighbor set and fields for the current minimum outgoing edge, while process_of_vertex and belongs_to_this_process map between vertex IDs and rank ownership.</p>
+            <ul><li>Use one adjacency row per vertex, including an empty line for a vertex with no neighbors.</li>
+<li>An undirected example supplies the same edge on both endpoint rows with the same weight.</li>
+<li>The root count, row order, and process block size let any rank find a vertex owner&#x27;s process.</li></ul>
+          </section>
+          <section>
+            <h3>Send candidates to the fragment leader</h3>
+            <p>In src/main.py, ranks scan local neighbors and skip any vertex whose disjoint-set representative is the same as the current vertex&#x27;s. A local vertex proposes its cheapest remaining outgoing edge. If the fragment representative belongs to another rank, the owner sends the candidate as an endpoint, weight, and start tuple. The representative&#x27;s rank compares candidates and retains an edge it can use for the next merge.</p>
+            <ul><li>The cut property explains why a lightest outgoing edge is a safe choice for a current fragment.</li>
+<li>The source distinguishes vertex ownership from fragment ownership. One fragment can contain vertices on many ranks.</li>
+<li>Point-to-point calls exchange candidates, while barriers delimit phases so the disjoint-set view is stable during a round.</li></ul>
+          </section>
+          <section>
+            <h3>Apply updates consistently across ranks</h3>
+            <p>Fragment owners normalize endpoint pairs and add candidate merges to a set. Each rank broadcasts its merge list in turn, then every process applies the shared round to its local copy of dsu. The structure stores parent links and compresses paths during find_set. After the update, owners remove neighbors that are now internal to a fragment, shrinking the list that subsequent rounds need to inspect.</p>
+            <ul><li>Each process keeps a parent array covering every vertex, even though it stores adjacency only for its own vertices.</li>
+<li>Rank 0 combines the selected edge records and sums their weights at the end.</li>
+<li>The driver prints MST Found after an edge-count check and writes an output report under output/ when that directory exists.</li></ul>
+          </section>
+          <section>
+            <h3>Check the result with a second algorithm</h3>
+            <p>src/KruskalsAlgorithm.py reads the same adjacency format, collects and sorts edge candidates, and only accepts one when it joins different disjoint-set representatives. This gives an independent selection strategy for small connected inputs. Compare the total weight and the number of selected edges on the same graph before comparing runtime, since the distributed driver incurs communication and synchronization in addition to the graph work.</p>
+            <ul><li>Use distinct weights for a first regression case so the predicted tree is unambiguous.</li>
+<li>Equal-weight graphs may have multiple valid trees with the same optimum weight.</li>
+<li>The distributed driver is a synchronized teaching implementation. The historical GHS paper describes a message-driven distributed algorithm with different coordination assumptions.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>From local proposals to agreement</h2>
-          <p>The repository partitions vertex data by MPI rank and uses minimum outgoing edge proposals and merge rounds. Its driver includes barriers and broadcasts while coordinating fragment state. Gallager, Humblet, and Spira’s original algorithm describes an asynchronous message-passing model. The project offers a concrete opportunity to compare those coordination assumptions.</p>
-          <ul><li>Identify which rank owns each vertex before sketching a communication round.</li>
-<li>Track which candidate data crosses rank boundaries and which state a rank can derive locally.</li>
-<li>Observe how fragment membership changes which edges count as outgoing in the next round.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>Follow one fragment round</h2>
+          <ol class="execution-flow"><li><strong>Partition</strong><p>Each rank loads its assigned adjacency rows. The disjoint sets start as singleton vertices.</p></li>
+<li><strong>Propose and combine</strong><p>Owners find outgoing edge candidates. Fragment heads combine candidates from their local and remote members.</p></li>
+<li><strong>Share and apply</strong><p>Ranks broadcast merge lists, update their disjoint sets, and prune edges that became internal.</p></li>
+<li><strong>Collect</strong><p>When all vertices share one representative, rank 0 joins the edge sets, computes the total weight, and writes the report if the edge count is n minus one.</p></li></ol>
         </section>
-        <section>
-          <h2>Measure the algorithm and its plumbing</h2>
-          <p>The repository contains a Kruskal driver that can provide an independent serial comparison for small graphs. Check the tree&#x27;s connectivity, edge count, and total weight before comparing elapsed time. MPI communication and input parsing can dominate small runs, which is why rank scaling should be measured on multiple examples.</p>
-          <ul><li>Use the same input graph and compare total weight against the Kruskal result.</li>
-<li>Separate graph loading, computation, and communication when interpreting timings.</li>
-<li>Test a graph where several fragment proposals identify the same edge and count each selected edge once.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/main.py">src/main.py</a></dt><dd>MPI driver, minimum-outgoing-edge selection, fragment merges, and final report.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/graph.py">src/graph.py</a></dt><dd>Graph loader, vertex-to-rank ownership, and disjoint-set implementation.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/utils.py">src/utils.py</a></dt><dd>MPI communicator, rank and size, argument checking, and collective abort helper.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/KruskalsAlgorithm.py">src/KruskalsAlgorithm.py</a></dt><dd>Centralized sorted-edge baseline for the same .in format.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/data/test5.in">data/test5.in</a></dt><dd>Small bundled example of the vertex-row input format.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Run two ranks on a four-station graph</h2>
+          <p>From the repository root, with a compatible MPI launcher and mpi4py available, create this small symmetric input. Each line after the vertex count represents the next numbered vertex. The explicit output directory matches the path expected by the source.</p>
+          <pre tabindex="0"><code>cat &gt; stations.in &lt;&lt;&#x27;EOF&#x27;
+4
+1,1 2,6 3,7
+0,1 2,4
+0,6 1,4 3,2
+0,7 2,2
+EOF
+mkdir -p output
+mpiexec -n 2 python3 src/main.py stations.in
+python3 src/KruskalsAlgorithm.py stations.in</code></pre>
+          <p><strong>Result.</strong> Both programs printed MST Found and a total cost of 7.0. On paper, singleton fragments take 0–1 at weight 1 and 2–3 at weight 2. The cheapest crossing edge between the two resulting fragments is 1–2 at weight 4.</p>
+          <p class="provenance">Verified run of both repository entry points on Ubuntu in WSL with Python 3.14, mpi4py 4.1, and MPICH 5.0. The distributed entry point used two ranks.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Store only the local adjacency rows</h3>
+            <p>Each rank scans a portion of the edge records instead of keeping the whole adjacency structure.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Dense or uneven vertex ranges can leave ranks with different amounts of adjacency work.</p>
+          </div>
+          <div class="decision">
+            <h3>Mirror fragment membership across all ranks</h3>
+            <p>A rank can recognize internal edges without an extra owner lookup for every neighbor.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> All ranks keep a full parent structure and synchronize merge information each round.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>Use connected, symmetric inputs and a process count no greater than the vertex count for this walkthrough. The distributed stop condition waits for one global fragment.</li>
+<li>The driver checks the edge count and reports the cost. The baseline adds an independent check of the optimum weight.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +140,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">Follow one fragment round</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Run two ranks on a four-station graph</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Distributed-MST">GitHub repository</a></li>

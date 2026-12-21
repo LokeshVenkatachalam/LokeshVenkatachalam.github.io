@@ -44,29 +44,85 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Biconnected blocks</li>
 <li>Spanning forests</li>
 <li>Disjoint sets</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin">Source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>Find the vertices a network depends on</h2>
-          <p>An articulation vertex is one whose removal increases the number of connected components. Biconnected blocks capture regions that stay internally connected after losing a single vertex, with bridges treated as their own edge blocks. Separate blocks can share an articulation vertex. This makes the blocks useful for explaining which parts of a graph depend on the same point of failure.</p>
-          <ul><li>Begin with an undirected graph and identify cycles on paper.</li>
-<li>Remove one vertex at a time and mark where the number of components increases.</li>
-<li>Record blocks as edge sets so a shared articulation vertex can appear in more than one block.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">The C++ prototype explores how to turn vertex biconnectivity into grouping edges. It builds a DFS forest, records discovery intervals and reachable bounds, and uses a disjoint-set structure to merge original edges when a relation says they belong to the same block. The source is most useful as an implementation reading guide. The worked trace below checks the mathematical result independently of the unfinished driver.</p>
+          <section>
+            <h3>Give each original edge its own identity</h3>
+            <p>The input routine creates vertex and edge records and gives each edge a zero-based identifier. Edge records point to both endpoints. Each vertex-side adjacency entry carries both the neighbor and the edge ID, which makes it possible to distinguish a relationship between vertices from a relationship between particular edges. The use of vertex indices in both directions identifies the working graph as undirected.</p>
+            <ul><li>The input reader expects a vertex count and edge count followed by endpoint pairs.</li>
+<li>Vertex records retain parent identifiers, discovery information, and subtree metadata.</li>
+<li>One disjoint-set element is initialized for each edge, rather than for each vertex.</li></ul>
+          </section>
+          <section>
+            <h3>A DFS interval summarizes where a subtree sits</h3>
+            <p>graph_traversal begins a DFS at each unvisited start vertex. DFS timestamps discoveries, remembers the parent edge, marks edges used to discover new vertices, and accumulates descendant counts on return. The discovery timestamp and descendant count describe a contiguous interval for the subtree in DFS order. The low and high fields retain reachable discovery bounds computed while processing neighbor links and unwinding children.</p>
+            <ul><li>The DFS tree supplies a parent edge for each non-root vertex.</li>
+<li>The discovery interval is the basis for inside-versus-outside subtree tests.</li>
+<li>The stored root flag distinguishes a DFS-root boundary when parent edges are considered later.</li></ul>
+          </section>
+          <section>
+            <h3>The auxiliary graph is a graph of edges</h3>
+            <p>build_auxiliary_graph considers original tree edges and non-tree edges separately. Tree-edge processing looks for returns toward earlier discoveries and tests whether a child&#x27;s reachable range extends beyond a parent interval. Non-tree-edge processing tests endpoint intervals and can connect parent edges. The prototype records each connection in edgeAdjacencyList and also calls union_sets, so the same relation has both a graph representation and a running partition.</p>
+            <ul><li>make_set, find_set, and union_sets implement disjoint sets with path compression and union by rank.</li>
+<li>The graph view can show which relation joined two original edges. The disjoint set gives a compact representative for the resulting group.</li>
+<li>A bridge has no cycle providing a relation that would merge it into a larger edge block.</li></ul>
+          </section>
+          <section>
+            <h3>The prototype has a clear verification boundary</h3>
+            <p>The top comment mentions strongly connected components, but the input, edge treatment, and cited paper concern undirected biconnectivity. In the checked-in C++ file, input indexes the outer adjacency vectors without first sizing them for the vertices and edges. The tree-edge orientation branches also assign the same endpoint order. The driver ends after building the auxiliary relations, with no component-membership print step.</p>
+            <ul><li>A review of expected vector sizes and parent-edge assignments is necessary before treating the driver as a runnable graph tool.</li>
+<li>An output pass would need to gather each original edge by the representative returned by find_set.</li>
+<li>The original paper describes a parallel algorithm. The repository prototype uses a recursive DFS and a serial disjoint-set implementation.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Turn edge relationships into components</h2>
-          <p>The repository reads edges into undirected adjacency lists, performs depth-first traversal, and computes discovery times along with low and high reachability values and subtree sizes. The auxiliary-graph function relates original edges and joins some of their representatives with disjoint sets. The entry point constructs these structures without a reporting step for the final groups.</p>
-          <ul><li>Trace discovery order and parent edges on a four-vertex example.</li>
-<li>Mark the links induced between original edges when the auxiliary graph is built.</li>
-<li>List the original edges by disjoint-set representative and compare the grouping with a hand trace.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>From original edges to edge blocks</h2>
+          <ol class="execution-flow"><li><strong>Index the edges</strong><p>Give each undirected input edge an ID and give each ID its own disjoint-set entry.</p></li>
+<li><strong>Walk the DFS forest</strong><p>Capture parent edges, visit times, and the intervals occupied by subtrees.</p></li>
+<li><strong>Build join relationships</strong><p>Use endpoint and subtree metadata to connect original edges in an auxiliary graph.</p></li>
+<li><strong>Interpret the groups</strong><p>Original edge IDs in one connected auxiliary group represent a block in the algorithm&#x27;s model.</p></li></ol>
         </section>
-        <section>
-          <h2>Read the parallel result in its own model</h2>
-          <p>Tarjan and Vishkin analyze a logarithmic-time parallel algorithm in a shared-memory PRAM model. The C++ project uses a sequential depth-first traversal to explore the auxiliary-graph construction. It is a bridge between the proof idea and a small executable representation of the data structures.</p>
-          <ul><li>Compare the steps of the C++ DFS with the paper’s use of a spanning tree.</li>
-<li>Separate the work performed from the depth of a dependency chain when reading a parallel bound.</li>
-<li>Check a cycle, a path, and a pair of cycles sharing one vertex before trying a large graph.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin.cpp">Tarjan-Vishkin.cpp</a></dt><dd>Entire C++ prototype, from edge IDs and DFS metadata to auxiliary relations and disjoint sets.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin%20Algorithm.pdf">Tarjan-Vishkin Algorithm.pdf</a></dt><dd>Repository algorithm notes alongside the prototype.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/README.md">README.md</a></dt><dd>Repository orientation and algorithm name.</dd><dt><a href="https://users.umiacs.umd.edu/~vishkin/TEACHING/ENEE759KS12/TV85.pdf">An Efficient Parallel Biconnectivity Algorithm</a></dt><dd>Original paper by Robert Tarjan and Uzi Vishkin, including the auxiliary-graph construction and parallel models.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>A trail map with two circuits and a spur</h2>
+          <p>Make a square 0–1–2–3–0. Attach the triangle 2–4–5–2 at vertex 2 and add one dead-end path 5–6. Assign input-order IDs to the eight paths.</p>
+          <pre tabindex="0"><code>e0=0–1  e1=1–2  e2=2–3  e3=3–0
+e4=2–4  e5=4–5  e6=5–2  e7=5–6
+
+Expected edge blocks
+{e0, e1, e2, e3}
+{e4, e5, e6}
+{e7}</code></pre>
+          <p><strong>Result.</strong> The square and triangle meet at articulation vertex 2 yet occupy separate edge blocks. Removing 5 isolates the spur endpoint, so vertex 5 is also an articulation point and e7 is the only bridge.</p>
+          <p class="provenance">Original hand-worked example of the paper&#x27;s edge-block objective. It is an expected result, since the checked-in prototype does not emit block memberships.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Group edge IDs independently of vertex IDs</h3>
+            <p>A shared articulation vertex can occur in multiple blocks without forcing those blocks to merge.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The implementation has to carry an explicit mapping between edge IDs and both endpoint vertices.</p>
+          </div>
+          <div class="decision">
+            <h3>Keep the auxiliary graph and the merged partition</h3>
+            <p>The adjacency lists can explain why an edge group formed, while disjoint-set representatives give a direct grouping key.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Storing both representations requires extra memory and keeping them in sync.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>Use the original paper as the source for correctness and parallel complexity. The archived prototype does not establish either property.</li>
+<li>The file requires functional work in adjacency initialization and edge orientation before runtime block results can be validated.</li>
+<li>No interactive result display, printed block list, or performance comparison is present in the checked-in driver.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +138,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From original edges to edge blocks</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">A trail map with two circuits and a spur</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin">GitHub repository</a></li>

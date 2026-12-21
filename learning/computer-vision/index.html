@@ -44,29 +44,99 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Image and video pipelines</li>
 <li>Camera calibration</li>
 <li>Detection evaluation</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Computer-Vision">Private source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>Start with the pixels</h2>
-          <p>Frame-processing code turns a stream of images into inputs for a model or a geometry pipeline. At this stage, bookkeeping choices such as channel order, crop offsets, pixel coordinates, and scaling affect downstream results as much as the image operation itself.</p>
-          <ul><li>Track colour channel order and value ranges when moving images between libraries.</li>
-<li>Use a small synthetic pattern to spot an inverted mask, reversed coordinate axis, or channel swap.</li>
-<li>When resizing or padding an image, preserve the transformation so coordinates can be mapped back to the original frame.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">This coursework archive contains separate computer-vision experiments linked by a progression from pixels to geometry and recognition. Its scripts perform camera capture and chroma-key compositing. Notebooks estimate camera projection, compare classifiers, associate face detections across frames, build YOLO training labels, and compare CLIP with ResNet. The steps below point to concrete implementation boundaries and show exactly what was executed with synthetic data.</p>
+          <section>
+            <h3>Build a video composite one frame at a time</h3>
+            <p>chroma-keying.py uses videoToImage to decode frames and record stream properties. resizeAllFrames provides a geometry-normalization step. maskGreenFrames converts OpenCV BGR pixels to HSV, thresholds a hue-saturation-value interval, inverts the mask to keep the foreground, and applies erosion followed by dilation. mergeFrames uses complementary masks and a bitwise AND to combine foreground and background, and convertToVideo writes the resulting frames with an MJPG writer.</p>
+            <ul><li>HSV separates hue from brightness enough to make a green range easier to specify than three independent BGR channel thresholds.</li>
+<li>The binary mask chooses pixels at their original intensities. Morphology cleans isolated regions but can also remove small foreground details.</li>
+<li>This implementation works with lists of frames in memory. Matching frame timing and alignment matter because composition pairs frames by index.</li></ul>
+          </section>
+          <section>
+            <h3>Calibrate from 3D-to-2D correspondences</h3>
+            <p>The calibration notebook detects and annotates checkerboard corners with OpenCV, then pairs image coordinates with known world coordinates. It builds a homogeneous linear system for a 3 × 4 projection matrix and solves it using the null direction obtained from an SVD of the normal matrix. To overlay a wireframe, it multiplies homogeneous 3D points by that projection and divides the first two projected components by the third.</p>
+            <ul><li>The projection matrix is determined only up to a common nonzero scale before additional normalization.</li>
+<li>A separate OpenCV path uses calibrateCamera and Rodrigues to recover calibration and pose inputs for another overlay.</li>
+<li>A plotted overlay and per-point reprojection error reveal calibration problems that an average can hide. Direct SVD of the design matrix would avoid squaring its condition number through normal equations.</li></ul>
+          </section>
+          <section>
+            <h3>Track detections by overlap</h3>
+            <p>The detection notebook&#x27;s FaceRecognition class wraps an OpenCV cascade and annotates rectangular detections. Another cell keeps previous boxes with track IDs. Each new rectangle is compared with prior boxes using iou. It inherits the ID of the first prior box with overlap strictly above 0.5. With no qualifying candidate, the cell assigns a fresh ID.</p>
+            <ul><li>The cascade supplies a location, while the following association step decides whether to preserve an ID across the next frame.</li>
+<li>IoU normalizes intersection area by union area. Two identical boxes give 1 and disjoint boxes give 0.</li>
+<li>First-match association is simple to trace, but an occlusion, a rapid motion, or overlapping detections can interrupt an ID or attach it to the wrong box.</li></ul>
+          </section>
+          <section>
+            <h3>Turn polygon annotations into detector inputs</h3>
+            <p>segmentationToBoundingBoxes converts polygon contours to rectangular labels. relabel connects that conversion to image files and output directories, while diagnostic drawing helpers overlay contours and boxes for inspection. The notebook then trains multiple YOLO configurations to compare architecture size, pretrained initialization, training-set size, and augmentations.</p>
+            <ul><li>A bounding rectangle reduces annotation detail so that the detector learns extents instead of shapes.</li>
+<li>Render representative boxes over their source images to catch bad normalization or mismatched image-label pairs before training.</li>
+<li>Use one evaluation split and report the chosen overlap threshold when comparing average precision across variants.</li></ul>
+          </section>
+          <section>
+            <h3>Compare fixed classes with prompted classes</h3>
+            <p>The recognition notebook runs a pretrained ResNet-50 and CLIP. ResNet ranks scores from its fixed classifier head. CLIP encodes candidate class descriptions as text and encodes the image separately. It normalizes the embeddings and ranks the dot products for that prompt set. The notebook also sketches precision and timing comparisons.</p>
+            <ul><li>Prompt wording and the candidate labels change CLIP&#x27;s comparison set. A fair top-k comparison needs a consistent class mapping.</li>
+<li>The notebook&#x27;s ResnetTop_5 helper requests four entries from topk in the inspected cell. Record which k each reported metric actually uses.</li>
+<li>GPU timings need an explicit synchronization and warmup policy before they can support hardware or precision claims.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Calibrate before measuring</h2>
-          <p>Calibration estimates how world points project to pixels. Intrinsic parameters describe properties of the camera, including focal length in pixel units and the principal point. Extrinsic parameters describe how the camera and the world coordinate system are positioned relative to each other.</p>
-          <ul><li>Observe a known calibration target from several orientations to constrain the projection model.</li>
-<li>Model lens distortion before treating straight lines in the scene as straight lines in the image.</li>
-<li>Inspect reprojection errors by image and location. A single average can hide systematic error near the edges.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>From a frame to a persistent detection ID</h2>
+          <ol class="execution-flow"><li><strong>Read and convert</strong><p>Decode an image and convert it to grayscale for the cascade detector.</p></li>
+<li><strong>Detect rectangles</strong><p>Use the cascade results as candidate boxes and convert width and height into the corner form expected for overlap calculations.</p></li>
+<li><strong>Associate</strong><p>Compare each candidate against the previous frame. Copy the prior ID only when the first match clears the strict overlap threshold.</p></li>
+<li><strong>Save state and visualize</strong><p>Annotate the box and ID, then replace the previous-frame snapshot with the current associations.</p></li></ol>
         </section>
-        <section>
-          <h2>Decide what counts as a good detection</h2>
-          <p>Detection evaluation combines classification with localisation. Intersection over union measures how much a candidate box overlaps a reference box. Confidence thresholds and overlap criteria affect which predictions are matched and how precision and recall are calculated.</p>
-          <ul><li>Compute IoU as intersection area divided by union area.</li>
-<li>Compare precision and recall across confidence thresholds instead of selecting a model from one operating point.</li>
-<li>Inspect missed objects, false alarms, and poorly placed boxes on held-out data. Each failure suggests a different follow-up experiment.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><code>Assignment-0/capture-image.py, video-img.py, img-video.py</code></dt><dd>Capture and convert between video streams and image sequences.</dd><dt><code>Assignment-0/chroma-keying.py</code></dt><dd>Decode, resize, choose an HSV mask, composite, and re-encode.</dd><dt><code>Assignment-1/ calibration notebook</code></dt><dd>Checkerboard corners, a direct projection estimate, OpenCV calibration, and wireframe overlays.</dd><dt><code>Assignment-2/ classification notebook</code></dt><dd>Records classical feature-based classification and CNN and transformer experiments.</dd><dt><code>Assignment-3/ detection notebook</code></dt><dd>Contains the cascade, IoU association, polygon-to-box conversion, and YOLO experiments.</dd><dt><code>Assignment-4/Q2.ipynb</code></dt><dd>CLIP prompt similarity and ResNet classifier comparisons, including timing cells.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Run the notebook&#x27;s IoU function on synthetic rectangles</h2>
+          <p>The previous box spans (10, 10) to (30, 30). Three alternative candidate boxes move it right by 4, 10, and 20 pixels. The same strict overlap threshold used in the association cell determines whether each candidate would retain the prior ID.</p>
+          <pre tabindex="0"><code>Candidate corners        IoU     Keep prior ID?
+(14, 10) to (34, 30)     0.667   yes
+(20, 10) to (40, 30)     0.333   no
+(30, 10) to (50, 30)     0.000   no</code></pre>
+          <p><strong>Result.</strong> The first candidate overlaps 320 of 480 union pixels and keeps the ID. The second overlaps 200 of 600 and gets a fresh ID. The third only touches an edge, so its intersection area is zero.</p>
+          <p class="provenance">Executed the reviewed iou function in isolation using Python and synthetic coordinates. Applied the notebook&#x27;s &gt; 0.5 association rule to those results.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>HSV threshold and binary morphology</h3>
+            <p>Makes the compositing mask cheap to inspect and tune on an individual frame.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Hard thresholds can flicker under changing light or erase foreground objects in the selected color range.</p>
+          </div>
+          <div class="decision">
+            <h3>Geometric projection and wireframe overlay</h3>
+            <p>Shows whether estimated camera geometry maps known points to plausible image locations.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Sensitivity to corner accuracy and point layout makes visual and numerical residual checks important.</p>
+          </div>
+          <div class="decision">
+            <h3>Lightweight IoU association</h3>
+            <p>A track update is explainable through box coordinates and one threshold.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> There is no appearance cue or motion model to recover a lost object after occlusion.</p>
+          </div>
+          <div class="decision">
+            <h3>Explicit polygon-to-box conversion</h3>
+            <p>Makes the detector&#x27;s annotation format independently inspectable.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The rectangular label cannot represent the object&#x27;s segmentation boundary.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The public walkthrough uses synthetic boxes. The source notebooks and their data are access-restricted.</li>
+<li>Full training and notebook evaluation depend on course data, particular library versions, model weights, and a suitable compute environment. Reported speed or accuracy values need a reproducible run under a stated configuration.</li>
+<li>Course filenames containing personal identifiers are represented by descriptive notebook labels in this file map.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +152,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From a frame to a persistent detection ID</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Run the notebook&#x27;s IoU function on synthetic rectangles</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Computer-Vision">Private GitHub repository</a></li>

@@ -134,6 +134,7 @@
 .learning-page .article-heading { margin: clamp(2.2rem, 5vw, 4rem) 0 0; border-bottom: 1px solid var(--rule); padding-bottom: 2.35rem; }
 .learning-page .article-heading h1 { max-width: 16ch; font-size: clamp(2.55rem, 6.5vw, 5rem); overflow-wrap: anywhere; }
 .learning-page .article-heading .topics { margin: 1.1rem 0 0; }
+.learning-page .article-actions { margin-top: .9rem; font-size: .93rem; }
 .learning-page .article-layout {
   display: grid;
   grid-template-columns: minmax(0, 44rem) minmax(14rem, 1fr);
@@ -143,6 +144,11 @@
 }
 .learning-page .article-copy h2 { font-size: clamp(1.65rem, 4vw, 2.2rem); }
 .learning-page .article-copy section + section { margin-top: 2.15rem; }
+.learning-page .article-copy .technical-section { scroll-margin-top: 1.4rem; }
+.learning-page .technical-section > section { margin-top: 1.5rem; }
+.learning-page .technical-section > section + section { margin-top: 1.5rem; }
+.learning-page .technical-section h3 { font-size: 1.27rem; margin-bottom: .35rem; }
+.learning-page .technical-intro { font-size: 1.08rem; }
 .learning-page .article-copy ul, .learning-page .article-copy ol { padding-inline-start: 1.3rem; margin-block: .75rem 0; }
 .learning-page .article-copy ul { list-style: disc; }
 .learning-page .article-copy li + li { margin-top: .45rem; }
@@ -164,6 +170,37 @@
 .learning-page .article-aside section + section { margin-top: 1.5rem; }
 .learning-page .article-aside a { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .15em; }
 .learning-page .article-aside .role { display: block; margin-top: .15rem; color: var(--quiet); }
+.learning-page .article-outline { margin-bottom: 1.65rem; padding-bottom: 1.35rem; border-bottom: 1px solid var(--rule); }
+.learning-page .article-copy code { font: .94em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.learning-page .article-copy :not(pre) > code { background: var(--wash); padding: .12em .22em; border-radius: .22em; }
+.learning-page .article-copy pre {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: .45rem;
+  padding: .85rem 1rem;
+  background: var(--wash);
+  line-height: 1.5;
+}
+.learning-page .article-copy pre code { overflow-wrap: normal; }
+.learning-page pre:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.learning-page .article-copy .execution-flow { padding-left: 1.4rem; }
+.learning-page .execution-flow li { padding-inline-start: .35rem; }
+.learning-page .execution-flow li::marker { color: var(--plum); font-weight: 650; }
+.learning-page .file-guide { margin-block: 1.15rem 0; }
+.learning-page .file-guide dt { border-top: 1px solid var(--rule); padding-top: .6rem; }
+.learning-page .file-guide dt a { font: .94em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .2em; }
+.learning-page .file-guide dd { margin: .25rem 0 .85rem; }
+.learning-page .example { border: 1px solid var(--rule); background: var(--card); border-radius: .65rem; padding: 1.2rem; }
+.learning-page .example > p + p { margin-top: .7rem; }
+.learning-page .provenance, .learning-page .tradeoff { color: var(--quiet); font-size: .92rem; }
+.learning-page .decision { padding: .9rem 0; border-top: 1px solid var(--rule); }
+.learning-page .recording { max-width: 64rem; margin: 2rem 0 0; }
+.learning-page .recording video { display: block; width: 100%; height: auto; background: #090e15; border: 1px solid var(--rule); border-radius: .7rem; }
+.learning-page .recording figcaption { margin-top: .6rem; color: var(--quiet); font-size: .91rem; }
+.learning-page .recording figcaption a { text-decoration: underline; text-underline-offset: .18em; }
+.learning-page .recording details { margin-top: .7rem; }
+.learning-page .recording ol { margin-block: .55rem 0; padding-inline-start: 1.5rem; }
+.learning-page .recording li + li { margin-top: .3rem; }
 .learning-page .collection-footer {
   display: flex;
   flex-wrap: wrap;

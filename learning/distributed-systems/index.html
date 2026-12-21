@@ -44,29 +44,80 @@
         <ul class="topics" aria-label="Topics" role="list"><li>MPI ranks</li>
 <li>Collective communication</li>
 <li>Parallel performance</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems">Source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>One program, several ranks</h2>
-          <p>The Hello World example introduces rank, the identifier a process has within an MPI communicator. Each rank runs the program independently and can choose its share of work using that identifier and the communicator size.</p>
-          <ul><li>Identify which state exists independently in each process.</li>
-<li>Label output by rank before comparing several concurrent messages.</li>
-<li>Keep observations about output order separate from the program&#x27;s work partition.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">An MPI coursework archive in C++ with runnable numerical and graph workloads. The clearest entry point is the π lab, where every rank runs the same program, takes a disjoint slice of the arithmetic, and sends its partial sum to rank 0. The later exercises reuse that model for matrix inversion, a sine-series approximation, and counting short cycles in an undirected graph.</p>
+          <section>
+            <h3>Start with the rank model</h3>
+            <p>Each executable initializes MPI, queries the size of MPI_COMM_WORLD, and obtains its own rank. The Hello World lab is a probe for process startup and rank identity before any numerical algorithm is involved. A rank is a process identifier within the communicator. On one machine, multiple ranks can use separate cores, while a cluster launcher can place ranks on different machines without changing the C++ rank logic.</p>
+            <ul><li>All ranks execute main and call MPI_Finalize before a normal exit.</li>
+<li>The saved rank messages can interleave because different processes write independently.</li>
+<li>The job script requests eight tasks on one Slurm node and loads a site-specific Open MPI module.</li></ul>
+          </section>
+          <section>
+            <h3>Follow one estimate of π</h3>
+            <p>In findingPi.cpp, rank 0 sets n to 100 and broadcasts it. Every process uses h = 1/n and evaluates the midpoint integrand 4/(1 + x²) at its assigned indices. Rank r begins at one-based index r + 1 and advances by the rank count. It scales its local sum by h before MPI_Reduce combines one double from each process. Rank 0 prints the result and absolute error against the stored reference.</p>
+            <ul><li>With four ranks, indices 1, 5, 9, and so on belong to rank 0. Indices 2, 6, 10, and so on belong to rank 1.</li>
+<li>The integrand uses no shared mutable state, so all ranks can work between the initial broadcast and final reduction.</li>
+<li>The reduction exposes the numerical result on rank 0. The independent rank messages can appear in different orders between runs.</li></ul>
+          </section>
+          <section>
+            <h3>Keep the matrix rows with their owners</h3>
+            <p>Assignment 2&#x27;s Q1.cpp reads a square matrix in every process, keeps a contiguous block of rows per rank, and initializes the corresponding rows of an identity matrix. The process that owns each pivot row finds a nonzero entry in an unused pivot column, normalizes the row, and broadcasts both halves of the augmented row along with pivot metadata. Each rank eliminates that column from its own other rows. At the end, the pivot-to-row mapping determines the order in which owners print inverse rows.</p>
+            <ul><li>Only row owners keep their assigned numeric rows. Opening the same input file on every rank still repeats the scan.</li>
+<li>The matching sequential source provides a reference output on the same inputs.</li>
+<li>The first-usable pivot rule is straightforward to trace, with numerical stability depending on the input and the resulting pivot magnitudes.</li></ul>
+          </section>
+          <section>
+            <h3>See two different uses of reduction</h3>
+            <p>Q3.cpp broadcasts the sine-series inputs and has each rank walk the term recurrence. Rank ownership determines which odd terms are accumulated locally, and a long-double sum reduction produces the approximation. Q5.cpp instead distributes the intermediate vertices of an adjacency matrix, accumulates each rank&#x27;s pairwise common-neighbor counts, and reduces those counts row by row. Rank 0 divides the triangle total by three and the four-cycle total by two to account for multiple counting.</p>
+            <ul><li>The sine exercise partitions additions, while each rank still advances the recurrence.</li>
+<li>The cycle counter&#x27;s adjacency and count tables are dense, even if the input graph is sparse.</li>
+<li>For a graph consisting of one triangle, each of its three edges has one common neighbor. The raw sum of three represents one triangle.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Assemble π from local estimates</h2>
-          <p>The repository&#x27;s π example uses midpoint integration. The process with rank zero broadcasts the number of intervals. Each rank works on interleaved intervals and contributes a partial sum to a reduction.</p>
-          <ul><li>Broadcast gives ranks a shared input without giving them shared memory.</li>
-<li>With p ranks, the interval indices handled by a rank are spaced p positions apart.</li>
-<li>A sum reduction combines the partial estimates and gives the result to the root.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>One trip through the π executable</h2>
+          <ol class="execution-flow"><li><strong>Launch</strong><p>The MPI launcher starts several copies of the C++ program. Each asks for its rank and communicator size.</p></li>
+<li><strong>Broadcast</strong><p>Rank 0 publishes the interval count to the communicator.</p></li>
+<li><strong>Sum locally</strong><p>Each rank visits its cyclic subsequence and accumulates its midpoint contribution.</p></li>
+<li><strong>Reduce and report</strong><p>MPI_Reduce sums the contributions at rank 0, which prints π and the absolute error.</p></li></ol>
         </section>
-        <section>
-          <h2>Separate computation from coordination</h2>
-          <p>The assignment directory includes sequential and parallel C++ sources, plus scripts for running jobs. A meaningful comparison holds the workload fixed and distinguishes local computation, communication, and the time spent waiting for slower ranks.</p>
-          <ul><li>Use identical inputs and compare correctness before computing speedup.</li>
-<li>Report the process count and the selected timing interval.</li>
-<li>Explain idle ranks and communication costs when a small input scales poorly.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/Hello%20World/helloWorld.cpp">DISTRIBUTED-SYSTEMS/Hello World/helloWorld.cpp</a></dt><dd>Minimal launcher and rank-count check.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/FInding%20Pi/findingPi.cpp">DISTRIBUTED-SYSTEMS/FInding Pi/findingPi.cpp</a></dt><dd>Midpoint integration, cyclic work allocation, and the final MPI_Reduce.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/FInding%20Pi/findingPi_output.txt">DISTRIBUTED-SYSTEMS/FInding Pi/findingPi_output.txt</a></dt><dd>The eight-rank output recorded in the repository.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-1/Q1.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-1/Q1.cpp</a></dt><dd>Distributed inverse via augmented rows, pivot broadcasts, and local elimination.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-3/Q3.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-3/Q3.cpp</a></dt><dd>Distributed accumulation of a sine Taylor series.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems/blob/main/DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-5/Q5.cpp">DISTRIBUTED-SYSTEMS/ASSIGNMENT-2/Question-5/Q5.cpp</a></dt><dd>Local common-neighbor counts and global triangle and four-cycle totals.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Rebuild the midpoint lab from source</h2>
+          <p>From the root of a cloned repository on a machine with MPI and a C++ compiler wrapper, change into the lab directory and build a fresh executable. Three ranks are enough for a local walkthrough, or use eight to match the archived rank count.</p>
+          <pre tabindex="0"><code>cd &#x27;DISTRIBUTED-SYSTEMS/FInding Pi&#x27;
+mpic++ findingPi.cpp -o finding-pi
+mpiexec -n 3 ./finding-pi</code></pre>
+          <p><strong>Result.</strong> The repository&#x27;s eight-rank transcript reports π ≈ 3.1416009869231249 and absolute error ≈ 0.0000083333333318. With another rank count, expect the same approximation at practical precision, with possible last-digit changes from floating-point addition order.</p>
+          <p class="provenance">Recorded output from the repository&#x27;s findingPi_output.txt. The build commands reproduce the source-level workflow on a local MPI installation.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Cyclic distribution and scalar reduction for π</h3>
+            <p>The ranks cover every interval with simple index arithmetic and exchange only the interval count and partial sums.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> At only 100 intervals, process startup and communication can dominate the arithmetic.</p>
+          </div>
+          <div class="decision">
+            <h3>Contiguous row ownership for matrix elimination</h3>
+            <p>A rank repeatedly updates the same local rows, while the current pivot travels to every owner.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Pivot broadcasts and per-step synchronization constrain scaling, and every process reads the input independently.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The committed job scripts assume Slurm and the course cluster&#x27;s Open MPI module. Use a local launcher for a workstation and build the executable from source.</li>
+<li>A controlled speedup study would time equivalent workloads and measure computation separately from communication.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +133,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">One trip through the π executable</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Rebuild the midpoint lab from source</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Distirubuted-Systems">GitHub repository</a></li>

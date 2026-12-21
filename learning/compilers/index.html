@@ -44,29 +44,86 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Intermediate representations</li>
 <li>Register allocation</li>
 <li>Compiler testing</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Compilers">Private source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>Make a program easier to translate</h2>
-          <p>The coursework includes Racket source, a compiler test harness, and intermediate pass traces. A compiler pipeline can turn a complex language into a series of simpler representations, giving each pass a small, testable contract.</p>
-          <ul><li>Rename local bindings so that different variables with the same written name are distinguishable.</li>
-<li>Give nested expressions explicit temporary values before selecting machine instructions.</li>
-<li>Express branches in basic blocks with explicit destinations.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">This private course archive starts with small recursive Racket exercises and moves to a compiler with explicit intermediate representations. Its visible milestones are distinct. A while-language workspace records a backend through register allocation and x86 instruction repair. The main vector pass table ends earlier, at liveness analysis. Reading those entry points side by side shows where a compiler milestone can be exercised and where a later backend is still disconnected from its driver.</p>
+          <section>
+            <h3>From recursive Racket to pass contracts</h3>
+            <p>Assignment-1 uses helpers such as my-flatten, pack, and encode to practice structural recursion. An expression transformation later uses the same technique through match cases over AST nodes. A pass consumes an AST of the language it expects and builds another with a more restricted shape. For example, uniquify uses a binding environment so shadowing variables can acquire distinct internal names without changing which binding an occurrence refers to.</p>
+            <ul><li>The list exercises and their test files precede the later compiler workspace in the repository.</li>
+<li>Use tiny inputs with an expected result to test one structural transformation at a time.</li>
+<li>Match-based walkers need cases for each construct admitted at that pass boundary.</li></ul>
+          </section>
+          <section>
+            <h3>Give mutation and loops explicit representations</h3>
+            <p>In LwhileCompile.rkt, collect-set! identifies assigned variables and uncover-get! marks their reads for later lowering. remove-complex-opera* makes primitive arguments simple enough for instruction selection by lifting nested computations into temporaries. In the while case, explicate_effect creates a loop label, uses explicate_pred to dispatch to the body or continuation, and places a Goto to the loop label after the body.</p>
+            <ul><li>Evaluate the loop condition at the header on every iteration.</li>
+<li>The body falls back to the header after its effects. The false path runs the existing continuation.</li>
+<li>A later pass can inspect labels and branches without recursively interpreting the original WhileLoop node.</li></ul>
+          </section>
+          <section>
+            <h3>Compute which values are needed across block boundaries</h3>
+            <p>The while implementation has readWriteSet to classify instruction operands and uncover_live to annotate instructions with live sets. analyze_dataflow propagates information through the control-flow graph. At a branch, a value is live before the branch if any possible successor still needs it. A loop back edge can send new information to an earlier block, requiring repeated analysis until the sets stabilize.</p>
+            <ul><li>For one instruction, live-before is the set of reads union the live-after values that it does not overwrite.</li>
+<li>A temporary from the loop body can die before the back edge, while the current loop counter stays live.</li>
+<li>The separate while pass table registers build_interference, allocate_registers, patch_instructions, and prelude-and-conclusion after liveness.</li></ul>
+          </section>
+          <section>
+            <h3>Read the selected test driver before interpreting output</h3>
+            <p>DebugL1Run-Tests.rkt selects while interpreter tests. The normal run-tests.rkt selects the vector family and invokes interpreter and compiler test helpers. The active vector compiler.rkt sequence runs through uncover_live, so presence of backend code elsewhere or a compiler-tests call is insufficient evidence that its final binary path is wired up and passing.</p>
+            <ul><li>Use the selected pass table to establish exactly which transformations run.</li>
+<li>Intermediate-language testing checks semantics at declared interpreter boundaries. Native-code testing also requires the selected passes to produce legal machine code.</li>
+<li>The public Racket-to-x86 project provides a separate snapshot with a full vector pass table.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Decide what fits in registers</h2>
-          <p>The workspace traces include liveness and register-allocation stages. A value is live at a point if it might be read before being overwritten along a future execution path. If two values are live at the same time, an allocator generally needs distinct storage for them.</p>
-          <ul><li>Observe reads and writes to derive what must be live at each instruction.</li>
-<li>Represent storage conflicts with an interference graph.</li>
-<li>Allow some values to use stack locations when register capacity is limited.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>Lower a mutable loop to control flow</h2>
+          <ol class="execution-flow"><li><strong>Bind names</strong><p>Rename each binding consistently. Record which names may change through set!.</p></li>
+<li><strong>Normalize expressions</strong><p>Name nested operations and distinguish reads of mutable variables.</p></li>
+<li><strong>Expose branches</strong><p>Create a condition header, a body with a back edge, and a continuation for loop exit.</p></li>
+<li><strong>Analyze and assign storage</strong><p>Compute live sets over the graph. The registered while backend then builds interference, assigns locations, and repairs instruction operands.</p></li></ol>
         </section>
-        <section>
-          <h2>Debug the first pass that drifts</h2>
-          <p>The repository includes language-specific type checkers, a C runtime, and test inputs. Small programs with known results make it possible to identify where an incorrect output starts, especially when an interpreter is available for an intermediate language.</p>
-          <ul><li>Use programs that stress one language feature at a time.</li>
-<li>Check the representations on each side of a pass against its contract.</li>
-<li>Pair successful programs with inputs that should produce a type error.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><code>Assignment-1/</code></dt><dd>Racket structural recursion, list grouping, and regression tests. Personal submission filenames are omitted.</dd><dt><code>compilers-s24-racket-x86-contract-violation/compiler.rkt</code></dt><dd>Main vector milestone pass table, ending at uncover_live in the inspected snapshot.</dd><dt><code>compilers-s24-racket-x86-contract-violation/LwhileCompile.rkt</code></dt><dd>While-language lowering, block and liveness analysis, and registered backend stages.</dd><dt><code>compilers-s24-racket-x86-contract-violation/DebugL1Run-Tests.rkt</code></dt><dd>While-focused intermediate test driver.</dd><dt><code>compilers-s24-racket-x86-contract-violation/run-tests.rkt</code></dt><dd>Discovers tests and invokes vector-language interpreter and compiler test helpers.</dd><dt><code>compilers-s24-racket-x86-contract-violation/utilities.rkt</code></dt><dd>Defines shared AST variants and the course test harness.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Trace a counter loop</h2>
+          <p>Consider an original source expression that starts i at zero, executes set! i (+ i 1) while i is less than three, and returns i. The labels below are notation for the blocks produced by the same control-flow design.</p>
+          <pre tabindex="0"><code>start: i = 0; jump loop
+loop:  if i &lt; 3 then jump body else jump exit
+body:  i = i + 1; jump loop
+exit:  return i</code></pre>
+          <p><strong>Result.</strong> The header sees i values 0, 1, 2, and 3 in succession. The body runs three times and exit returns 3. The latest value of i must remain live across the back edge because the next header test reads it.</p>
+          <p class="provenance">Original example traced manually against the archived while lowering and dataflow design. The labels are illustrative and are independent of gensym output.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Pattern-match over separate AST stages</h3>
+            <p>Gives each pass a smaller contract and lets the interpreter diagnose errors close to the transformation.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Adding a source construct can require updates to several mutually related representations and test interpreters.</p>
+          </div>
+          <div class="decision">
+            <h3>Use explicit block continuations for conditionals and loops</h3>
+            <p>Makes control-flow successors visible for liveness and register allocation.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Fresh labels and joins must be maintained consistently as nested expressions lower.</p>
+          </div>
+          <div class="decision">
+            <h3>Keep a separate while milestone and a vector driver</h3>
+            <p>Makes it possible to study loop lowering independently of allocation semantics.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The files can diverge. Read the active pass table before claiming a native-code result.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The private repository is linked with restricted access. The file map is a guide to that snapshot and the counter trace is an original illustration.</li>
+<li>The main vector pass table stops at liveness in the inspected snapshot. The while backend and public Racket repository have different registered stages.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +139,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">Lower a mutable loop to control flow</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Trace a counter loop</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Compilers">Private GitHub repository</a></li>

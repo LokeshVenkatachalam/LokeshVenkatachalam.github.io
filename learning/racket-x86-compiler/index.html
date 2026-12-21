@@ -44,29 +44,86 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Intermediate representations</li>
 <li>Liveness and allocation</li>
 <li>Compiler testing</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">Source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>One transformation per pass</h2>
-          <p>The repository includes passes for unique binding names, simpler operands, explicit control, and instruction selection. Each transformation makes one constraint explicit for the next stage. For example, giving two shadowing bindings different internal names makes later analysis independent of their shared spelling.</p>
-          <ul><li>Start with a two-binding program to trace name resolution through the uniquify pass.</li>
-<li>Isolate a nested computation in a temporary so the next representation can refer to a simple operand.</li>
-<li>Sketch branch targets as named blocks before mapping the computation to machine-like instructions.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">This Racket coursework repository implements a pipeline for a teaching language with variables, branches, loops, and vectors. The currently enabled vector pass table goes from surface simplification through explicit heap allocation, labeled control flow, x86 instruction selection, register allocation, and final assembly cleanup. Tests can interpret supported intermediate languages and compile final assembly against a C runtime.</p>
+          <section>
+            <h3>Read the active pass table at the bottom of compiler.rkt</h3>
+            <p>compiler-passes is an ordered list of pass names, transforms, and, where provided, interpreters and type checkers. shrink simplifies surface expressions, uniquify introduces distinct names for bindings, and expose_allocation expands typed vector construction. uncover-get! marks reads of mutable variables. remove-complex-opera* names nested operands before explicate-control lowers expressions and their effects into labeled blocks.</p>
+            <ul><li>The active test driver selects the vectors_test family. Earlier variable, condition, and while configurations remain visible as commented alternatives.</li>
+<li>AST structs in utilities.rkt distinguish surface nodes from explicit control and assembly operands. Each pass can rely on the syntax established immediately before it.</li>
+<li>Checking a pass through an interpreter compares semantics while allowing its output representation to change completely.</li></ul>
+          </section>
+          <section>
+            <h3>Lower a vector into a heap object</h3>
+            <p>expose-allocation-vector evaluates vector elements into fresh temporary variables, checks whether the object fits between free_ptr and the end of the current semispace, requests Collect when necessary, allocates a vector, and initializes slots. The needed space is one eight-byte header plus eight bytes per element. Later, tag-generator encodes length and pointer-bearing element positions in the header so the runtime can distinguish embedded references from ordinary values.</p>
+            <ul><li>The slot values are computed before allocating the containing vector. This preserves expression evaluation order when an element is itself computed or allocated.</li>
+<li>Vector element stores are made explicit before machine instruction selection.</li>
+<li>runtime.c handles allocation support. The compiled prelude initializes heap and root-stack storage, and collection uses roots to retain live objects.</li></ul>
+          </section>
+          <section>
+            <h3>Allocate registers from a control-flow analysis</h3>
+            <p>select-instructions lowers block effects to pseudo-x86 operations with variable operands. uncover_live derives instruction-level live sets over successor edges. build_interference records conflicts between values that need separate homes, then allocate_registers gives values registers or stack storage. The implementation also tracks root-stack spills for vector pointers and which callee-saved registers must be preserved.</p>
+            <ul><li>Logical values can reuse a physical register when their live ranges do not interfere.</li>
+<li>At calls, register constraints reflect the calling convention. At collection points, a live vector pointer needs to remain discoverable by the runtime.</li>
+<li>patch_instructions rewrites illegal x86 operand combinations after variable homes are assigned, and prelude-and-conclusion adds stack and register housekeeping.</li></ul>
+          </section>
+          <section>
+            <h3>Read the difference between an interpreter test and a native test</h3>
+            <p>run-tests.rkt selects vector cases from tests/. An interpreter test checks available intermediate results against source semantics. In the native test path, utilities.rkt drives compilation to an assembly file, invokes GCC to link it with runtime.o, and executes the result against the expected answer. The Makefile&#x27;s test target builds runtime.o first and then runs the Racket driver.</p>
+            <ul><li>Start with an x86-64 development environment that provides Racket, GCC, Make, and the Racket graph package required by compiler.rkt.</li>
+<li>Use make test at the repository root to select the existing test target. The suite writes assembly and binaries in its test directory.</li>
+<li>The native stage tests assembly operand constraints, frame setup, and runtime interaction that a high-level source interpreter cannot check on its own.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Which values are still needed?</h2>
-          <p>Liveness asks whether a stored value may be read before it is overwritten. The repository includes liveness and interference analysis components. When two values must coexist, an allocator must give them different storage locations. When live ranges do not overlap, a register can often be reused.</p>
-          <ul><li>Walk backward through a single basic block and mark values needed by later instructions.</li>
-<li>Add an interference edge when two values require distinct homes.</li>
-<li>Consider what the compiler must do when more values are live than there are usable registers.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>From a Racket expression to a native test</h2>
+          <ol class="execution-flow"><li><strong>Parse and type-check</strong><p>Convert the fixture to AST structures and attach vector type information before lowering allocation.</p></li>
+<li><strong>Make effects explicit</strong><p>Rewrite vector creation into a space check, allocation, and slot writes, then organize control flow into labels.</p></li>
+<li><strong>Choose instructions and storage</strong><p>Emit pseudo-x86, compute live variables, construct conflicts, and assign register or stack homes.</p></li>
+<li><strong>Finalize and link</strong><p>Repair illegal operands, add entry and exit code, write assembly, and link against runtime.o in the native harness.</p></li></ol>
         </section>
-        <section>
-          <h2>Check semantics at more than one level</h2>
-          <p>The student kit includes interpreters for several representations and a C runtime linked to generated assembly. Early tests can compare pass outputs with interpreter behavior. Tests of assembled programs can expose calling-convention, register, and runtime mistakes that interpretation alone may miss.</p>
-          <ul><li>Use a small test that exercises one representation invariant at a time.</li>
-<li>Add a case with branches or shadowing that distinguishes two plausible implementations.</li>
-<li>Trace a failing whole-program test backward until you find the first representation with the wrong behavior.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/compiler.rkt">compiler.rkt</a></dt><dd>Main pass registry, AST lowering, liveness, graph coloring, and x86 finalization.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/utilities.rkt">utilities.rkt</a></dt><dd>AST definitions, Racket test helpers, native assembly output, and GCC execution harness.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/run-tests.rkt">run-tests.rkt</a></dt><dd>Selects vector fixtures and invokes interpreter and native compiler tests.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/interp-Cvec.rkt">interp-Lvec.rkt and interp-Cvec.rkt</a></dt><dd>Execute different intermediate representations to check preserved semantics.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/runtime.c">runtime.c</a></dt><dd>Initializes managed storage and provides collection, I/O, and vector support for generated assembly.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/tests/vectors_test_2.rkt">tests/vectors_test_2.rkt</a></dt><dd>A public fixture that creates two integer slots and adds the values read back from them.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Follow the public vector fixture to 42</h2>
+          <p>The vectors_test_2 fixture creates a vector with 20 and 22, reads both indices, and adds the values. The hand trace below follows the relevant allocation and selection conventions without depending on the compiler&#x27;s generated temporary names.</p>
+          <pre tabindex="0"><code>20, 22 → evaluate element temporaries
+24 bytes → header plus two eight-byte slots
+20 at slot 0, 22 at slot 1 → store values
+20 + 22 → read both slots and return 42</code></pre>
+          <p><strong>Result.</strong> The public fixture&#x27;s expected-result file contains 42. The integer elements occupy the two slots after the header, so the two loads recover their original values before addition.</p>
+          <p class="provenance">Manually traced the public fixture and checked its checked-in expected result at commit 0f947fd. This trace is independent of any fresh native compiler test run.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Keep a named, testable pass pipeline</h3>
+            <p>A smaller stage is easier to inspect, and targeted interpreter comparisons help locate semantic regressions.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Every stage needs a defined input and output grammar. Adding language constructs often touches both passes and interpreters.</p>
+          </div>
+          <div class="decision">
+            <h3>Use explicit heap layout and pointer metadata</h3>
+            <p>The runtime can move live vectors and traverse pointer-bearing slots without treating every integer as a pointer.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Generated tags, spill areas, and runtime conventions have to agree exactly.</p>
+          </div>
+          <div class="decision">
+            <h3>Color interference before repairing x86 operands</h3>
+            <p>Reduces unnecessary memory homes while keeping machine-specific fixes in a focused pass.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Liveness and calling-convention mistakes can become visible only when registers are reused or a runtime call occurs.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The active driver is for the vector teaching language. The broader collection of interpreter files is support code for multiple course stages.</li>
+<li>Runtime evidence for the example comes from the expected result tracked in the repository. Running the native suite requires a local Racket and GCC setup.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +139,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From a Racket expression to a native test</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Follow the public vector fixture to 42</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">GitHub repository</a></li>

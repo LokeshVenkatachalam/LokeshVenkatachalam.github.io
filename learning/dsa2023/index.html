@@ -44,29 +44,89 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Binary search trees</li>
 <li>C interfaces</li>
 <li>Complexity and edge cases</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/DSA2023">Private source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>Put the invariant in words</h2>
-          <p>The binary-search-tree lab provides a starting point for reasoning about recursive structures. With distinct keys, each node has smaller values in its left subtree and larger values in its right subtree. This invariant permits a search to discard one entire branch after each comparison.</p>
-          <ul><li>State a duplicate-key policy before writing insertion.</li>
-<li>Define what happens when a search reaches an empty child.</li>
-<li>Use an inorder traversal to check the ordering of all keys in a test tree.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">The archive contains executable C and C++ coursework about arrays, strings, and circular lists, plus a binary-search-tree lab handout. Its most useful design thread is the choice of state that makes an operation cheap. A frequency table keeps duplicates visible, a directional scan summarizes everything to one side of an index, and a circular sentinel creates a consistent list boundary.</p>
+          <section>
+            <h3>Use the dispatcher to find the real operation</h3>
+            <p>In assignment1/q2/q2.c, one driver reads a case count and dispatches each case by its operation tag. Separate helpers handle multiset intersection, character counting, the first unique character, common prefixes, index selection, and substring removal. The driver is tied to named local fixture files, while the individual helpers can be exercised directly with small arrays and strings.</p>
+            <ul><li>The checked-in generators construct larger cases for selected operations.</li>
+<li>The input and expected output artifacts are useful as private fixtures, and the public illustration below uses newly written values.</li>
+<li>Isolating a helper makes it possible to verify its intended result without depending on the entire driver.</li></ul>
+          </section>
+          <section>
+            <h3>Two ways to summarize an array</h3>
+            <p>intersectionArray uses one count array for each input and retains the minimum count per value. Scanning the bounded key domain in ascending order after counting produces sorted output and preserves the repeated values present in both inputs. maxMin takes a different approach. It stores the strict-left maximum for each position and sweeps backward while carrying a strict-right minimum. A position qualifies when its value is strictly above the former and strictly below the latter.</p>
+            <ul><li>The count-table implementation expects keys in the finite range 1 through 10,000.</li>
+<li>Both helpers return an allocated result followed by a -1 marker.</li>
+<li>The scan reports zero-based positions and naturally finds all qualifying positions in linear time, even when an adjacent pair is out of order.</li></ul>
+          </section>
+          <section>
+            <h3>A circular list has a stable boundary</h3>
+            <p>The list exercise keeps node declarations and operation signatures in functions.h. initCLL creates a sentinel whose next link points back to itself. Insert links a new value immediately after the sentinel, and Print walks successors until it returns to the sentinel. Find is intended to bring an accessed value to the front. The current code creates a replacement node for a hit, which matters when reasoning about ownership and return values.</p>
+            <ul><li>A self-linked sentinel represents an empty list without a separate stop condition for a null head.</li>
+<li>Head insertion takes constant work after allocation, while membership search can still scan the whole list.</li>
+<li>The checked-in main includes the implementation file directly. Treat it as the single translation-unit driver when inspecting the archive&#x27;s build shape.</li></ul>
+          </section>
+          <section>
+            <h3>Separate the tree lab from the executable list code</h3>
+            <p>The separate lab note describes binary-search-tree insertion, ordering traversals, search, height, reflection, and recovery after two values are exchanged. These are tree invariants and exercises in the notes, while assignment1/q3 contains a circular-list implementation. Reading them together is useful because the termination conditions differ from one structure to the next.</p>
+            <ul><li>A tree traversal stops at an absent child. A valid circular-list traversal stops when it reaches the sentinel again.</li>
+<li>An inorder tree walk gives a useful correctness check for the search-order property.</li>
+<li>A tree may be mirrored structurally while losing its original search-order property.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Separate the interface from its implementation</h2>
-          <p>The repository includes a C assignment split across a header, implementation file, and entry point. This separation is a useful pattern for a tree library. Callers can work with a small set of operations while the implementation manages nodes and storage locally.</p>
-          <ul><li>Put declarations and ownership expectations in the public header.</li>
-<li>Keep node allocation and cleanup consistent across success and failure cases.</li>
-<li>Build small input cases that exercise each operation in isolation.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>From a fixture to a checkable result</h2>
+          <ol class="execution-flow"><li><strong>Choose an operation</strong><p>The case tag determines which helper receives the parsed arguments.</p></li>
+<li><strong>Build the smallest useful summary</strong><p>For intersection, count the multiplicity of each key. For index selection, retain left maxima and a running right minimum.</p></li>
+<li><strong>Scan to produce the answer</strong><p>Emit counts in key order or emit the qualifying indices in their original order.</p></li>
+<li><strong>Compare values or indices</strong><p>Read until the sentinel marker and check the resulting sequence against an independently worked answer.</p></li></ol>
         </section>
-        <section>
-          <h2>Let the tree shape explain the cost</h2>
-          <p>The cost of a tree search is proportional to the length of the path it traverses. Short paths allow quick lookups. Monotonic insertion into an ordinary unbalanced search tree can leave only one branch at each node and turn a search into a linear walk.</p>
-          <ul><li>Compare a balanced insertion order with a sorted order on the same set of keys.</li>
-<li>Count comparisons on a lookup for a key that is present and a key that is absent.</li>
-<li>Report the height or shape of your input tree alongside the observations.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><code>assignment1/q2/q2.c</code></dt><dd>Operation dispatcher and independent array and string routines.</dd><dt><code>assignment1/q2/gen_1.cpp</code></dt><dd>Generator for large synthetic intersection fixtures.</dd><dt><code>assignment1/q3/functions.h</code></dt><dd>Node representation, pointer alias, and circular-list declarations.</dd><dt><code>assignment1/q3/functions.c</code></dt><dd>Sentinel setup, insertion, search-and-promote, traversal, and a circularity check.</dd><dt><code>assignment1/q3/main.c</code></dt><dd>Reads list operation tags and calls the list API.</dd><dt><code>DSA Lab 3(1).md</code></dt><dd>Tree-lab exercises for ordering, traversals, structural transformations, and search.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>Two focused array tests</h2>
+          <p>The shared values occur with different multiplicities, so this intersection distinguishes a multiset result from a set result. The second array checks that a value must satisfy the inequality against both sides, not only against its immediate neighbors.</p>
+          <pre tabindex="0"><code>Intersection inputs  [4, 2, 4, 2, 9, 4]  [4, 4, 2, 11]
+Intersection result  [2, 4, 4]
+
+Index input          [2, 1, 3, 5, 4, 7]
+Qualifying indices   [2, 5]
+Selected values      [3, 7]</code></pre>
+          <p><strong>Result.</strong> The compiled helpers returned 2 4 4 for the intersection and 2 5 for the selected zero-based indices. For index 2, the largest value to its left is 2 and the smallest to its right is 4, so its value 3 qualifies.</p>
+          <p class="provenance">Compiled the original intersectionArray and maxMin routines in a local harness with original synthetic input. The private source and stored coursework fixtures were excluded from the public example.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Dense counts for a known key range</h3>
+            <p>Counting preserves duplicate multiplicity and emits sorted output without comparison-sorting either array.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The scan cost includes the whole key range and the representation only supports the assumed domain.</p>
+          </div>
+          <div class="decision">
+            <h3>Prefix extrema and a backward pass</h3>
+            <p>Each position can be tested with two summaries rather than comparing it with every other array element.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The prefix summary needs storage proportional to array length.</p>
+          </div>
+          <div class="decision">
+            <h3>Sentinel node for list operations</h3>
+            <p>The same linking operation can insert into an empty or populated list.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Every walk must preserve the circular invariant and stop on the sentinel. Linked nodes still need a clear ownership policy.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The archive contains trusted-input exercise drivers and compiled artifacts. The latter were excluded from local execution.</li>
+<li>The two array routines were verified in isolation. The full operation dispatcher and all supplied fixtures were outside that check.</li>
+<li>The circular-list search-and-promote implementation needs a public return-value and ownership contract before callers rely on it as a reusable library.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +142,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From a fixture to a checkable result</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Two focused array tests</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/DSA2023">Private GitHub repository</a></li>

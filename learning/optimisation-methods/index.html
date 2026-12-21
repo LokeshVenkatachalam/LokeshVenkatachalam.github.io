@@ -44,29 +44,88 @@
         <ul class="topics" aria-label="Topics" role="list"><li>Gradient descent</li>
 <li>Backtracking and bisection</li>
 <li>Convergence diagnostics</li></ul>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private source repository</a></nav>
       </header>
+
       <div class="article-layout">
         <div class="article-copy">
-        <section>
-          <h2>The next point depends on two choices</h2>
-          <p>A line-search method takes a direction p and tries a positive step length t. The gradient describes local slopes, so its negative is a descent direction wherever the gradient is nonzero. The best practical step length depends on how rapidly the slope changes along that direction.</p>
-          <ul><li>The directional derivative ∇f(x)·p predicts the first-order change per unit step.</li>
-<li>A small step often lowers the objective slowly. An overambitious step can jump across the minimum and raise it.</li>
-<li>Starting points on different sides of a narrow valley can produce very different paths to the same minimum.</li></ul>
+        <section id="how-it-works" class="technical-section">
+          <h2>How it works</h2>
+          <p class="technical-intro">The numerical coursework compares two line searches inside one steepest-descent loop. The objective and gradient are passed in as functions, the driver supplies initial points, and each solver call records objective values and gradient norms for plotting. A controlled quadratic run exposes the difference between internal convergence and the iterate the code actually returns.</p>
+          <section>
+            <h3>The driver defines the comparison</h3>
+            <p>Assignment 1/main.py assembles a set of test cases from objective functions, gradients, Hessians, and initial arrays. It runs Backtracking and Bisection on each case, rounds reported coordinates for its text table, and creates a plot directory before calling the solver. The objective, gradient, and selected starting point are therefore separate pieces of information in every run.</p>
+            <ul><li>The supplied function collection includes Rosenbrock, Trid, Styblinski–Tang, the three-hump camel function, and a smooth square-root objective.</li>
+<li>A nonlinear function may have several stationary points, so the starting point is part of the experiment.</li>
+<li>The Newton-method function is a placeholder in the solver, and its cases are disabled in the current output table.</li></ul>
+          </section>
+          <section>
+            <h3>Both searches evaluate the same direction</h3>
+            <p>steepest_descent computes the negative gradient for its current point and chooses a scalar step along that direction. Backtracking starts from 10, repeatedly multiplies by 0.75, and accepts the Armijo sufficient-decrease test with constant 0.001. The Bisection branch adjusts a lower and upper trial bound according to both sufficient decrease and a directional-derivative test. Its acceptance condition is the weak Wolfe pair used by the implementation.</p>
+            <ul><li>The gradient is a model of the local slope. Using its negative gives the steepest descent direction in the Euclidean norm.</li>
+<li>A directional derivative evaluated at a trial point helps the Bisection branch reject steps that leave the descent slope too steep.</li>
+<li>The code applies its accepted scalar by adding that multiple of the search direction to the current point.</li></ul>
+          </section>
+          <section>
+            <h3>Read two traces together</h3>
+            <p>The solver stores the computed points, per-iteration objective values, and gradient vectors in preallocated NumPy arrays. The routine plots objective values and gradient norms separately, both against the outer iteration index. The objective plot reveals improvement from the starting value, while the gradient plot indicates movement toward first-order stationarity.</p>
+            <ul><li>Two methods can spend different numbers of trial evaluations on a single accepted step.</li>
+<li>Outer-iteration count is useful for reading the progression, but it is not a substitute for measured costs or function-evaluation counts.</li>
+<li>A small gradient can describe a saddle or local stationary point on a nonconvex surface.</li></ul>
+          </section>
+          <section>
+            <h3>Check the returned point against the stopping point</h3>
+            <p>After each accepted step the solver writes the next point and increments k. On the next condition check it evaluates the gradient at that new index. It returns the point at k minus one and plots the records up to, but excluding, k. When the solver reaches an exact minimum in one step, the returned coordinates can therefore still be the starting point. That behavior is visible in the test below and explains why the reported coordinates deserve an independent gradient check.</p>
+            <ul><li>The outer loop checks a gradient norm tolerance of 10⁻⁶ and an iteration cap.</li>
+<li>The current result stores no termination reason or count of line-search trials.</li>
+<li>The plot ends at the last evaluated pre-update point, which can differ from the point that triggered the stopping test.</li></ul>
+          </section>
         </section>
-        <section>
-          <h2>Two ways to select a step</h2>
-          <p>Armijo backtracking starts with a trial step and shrinks it until the objective decreases enough relative to the derivative at the starting point. Bisection can instead search for a stationary point along a line when the directional derivative is continuous and its sign change is bracketed.</p>
-          <ul><li>For backtracking, count every trial objective evaluation. A successful step can require several attempts.</li>
-<li>For bisection, maintain the two ends of the sign bracket and halve the interval on each iteration.</li>
-<li>A derivative root yields a line minimum when the derivative crosses from negative to positive. A convex line restriction gives that implication throughout the bracket.</li></ul>
+        <section id="execution-flow" class="technical-section">
+          <h2>Start from an objective and trace each accepted update</h2>
+          <ol class="execution-flow"><li><strong>Choose the function and start</strong><p>Supply a scalar objective, a matching gradient, an initial vector, and a line-search mode.</p></li>
+<li><strong>Evaluate local slope</strong><p>Record the current value and gradient norm and use the negative gradient to set the direction.</p></li>
+<li><strong>Search along that direction</strong><p>Shrink a trial step or tighten a trial interval until the mode-specific tests accept a step.</p></li>
+<li><strong>Inspect the trace and return</strong><p>Compare the final reported coordinates with the stopping criterion, then examine the two plots to understand the path.</p></li></ol>
         </section>
-        <section>
-          <h2>Read the convergence plots together</h2>
-          <p>The archive includes both objective-value and gradient-norm plots. An objective history records progress toward a lower value. A gradient-norm history measures proximity to first-order stationarity, which can occur at a saddle point on a nonconvex landscape.</p>
-          <ul><li>Compare methods from the same starting points and use the same stopping rule.</li>
-<li>Record iteration count and work per iteration. Function and gradient evaluations may have different costs.</li>
-<li>Look for sensitivity to initialisation before generalising from any one trajectory.</li></ul>
+        <section id="files" class="technical-section">
+          <h2>Code and file guide</h2>
+          <dl class="file-guide"><dt><code>Assignment 1/algos.py</code></dt><dd>Steepest descent, both line searches, trace creation, and the Newton-method placeholder.</dd><dt><code>Assignment 1/functions.py</code></dt><dd>Benchmark objectives with derivative and Hessian functions.</dd><dt><code>Assignment 1/main.py</code></dt><dd>Test-case definitions, main loop, table formatting, and plot-directory setup.</dd><dt><code>Assignment 1/README.md</code></dt><dd>Recorded final coordinates from the archived comparison.</dd><dt><code>Assignment 1/plots/</code></dt><dd>Paired objective and gradient-norm figures from the repository experiments.</dd></dl>
+        </section>
+        <section id="worked-example" class="technical-section example">
+          <h2>A quadratic that reaches its minimum in one step</h2>
+          <p>Use f(x) = (x − 3)² / 2 and x₀ = 7. The first direction is −4. A step of length 1 reaches x = 3, and the exact gradient there is zero. Compare the internal update with the public return of the checked-in routine.</p>
+          <pre tabindex="0"><code>Input x0                 7
+Known minimum            3
+Bisection first step     1
+Bisection returned       7
+Backtracking returned    2.99999897</code></pre>
+          <p><strong>Result.</strong> The recorded Bisection trace contained one pre-update objective value, 8. It returned 7 even though the update reached 3 and satisfied the gradient check. Backtracking returned about 2.99999897 after 62 recorded updates.</p>
+          <p class="provenance">Ran the private solver locally on an independently created quadratic using NumPy, with plotting calls captured in memory and type annotations deferred for the local Python 3.9 interpreter. The line-search logic was unchanged.</p>
+        </section>
+        <section id="engineering-decisions" class="technical-section">
+          <h2>Design decisions</h2>
+          <div class="decision">
+            <h3>Pass objective and derivative functions into one solver</h3>
+            <p>Both strategies operate on the same benchmarks and update rule, so the line search is the controlled difference.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> Correct interpretation requires the derivative function to match the objective and use the same variable ordering.</p>
+          </div>
+          <div class="decision">
+            <h3>One decrease test versus a decrease-and-curvature test</h3>
+            <p>Backtracking can accept a step with only objective evaluations inside the search. Bisection can use slope information from a trial point.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The trial-gradient work matters when comparing the methods and is not reported by the archived tables.</p>
+          </div>
+          <div class="decision">
+            <h3>Plot objective and gradient norm separately</h3>
+            <p>Readers can see improvement and first-order stationarity as different signals.</p>
+            <p class="tradeoff"><strong>Trade-off.</strong> The stored sequence logs pre-update points, so the final coordinates must be checked independently of the plot endpoint.</p>
+          </div>
+        </section>
+        <section id="known-limits" class="technical-section">
+          <h2>Known limits</h2>
+          <ul><li>The type annotations use union syntax that ordinarily requires Python 3.10 or later. The complete driver imports NumPy, Matplotlib, and PrettyTable.</li>
+<li>The routine returns the previous iterate rather than the newly tested stopping point in the demonstrated one-step case.</li>
+<li>There is an outer iteration cap, while the inner searches have no explicit trial cap. The coursework should be evaluated on bounded, controlled examples.</li></ul>
         </section>
           <section class="challenge">
             <h2>Try it</h2>
@@ -82,6 +141,10 @@
           </section>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
+        <nav aria-label="On this page" class="article-outline">
+          <h2>On this page</h2>
+          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">Start from an objective and trace each accepted update</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">A quadratic that reaches its minimum in one step</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
+        </nav>
         <section>
           <h2>Sources</h2>
           <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private GitHub repository</a></li>
