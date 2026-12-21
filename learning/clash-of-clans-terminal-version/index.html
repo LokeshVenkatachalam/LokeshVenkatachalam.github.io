@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Watch the Python terminal project clear three levels, then trace the game loop, replay format, and object-oriented design.">
+  <meta name="description" content="Watch a three-level terminal replay and trace the Python game loop.">
   <meta name="color-scheme" content="dark light">
   <title>Clash of Clans Terminal Version | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/">
@@ -40,11 +40,8 @@
     <article>
       <header class="article-heading">
         <h1>Clash of Clans Terminal Version</h1>
-        <p class="lede">Watch the Python terminal project clear three levels, then trace the game loop, replay format, and object-oriented design.</p>
-        <ul class="topics" aria-label="Topics" role="list"><li>Simulation loops</li>
-<li>Object design</li>
-<li>Replay testing</li></ul>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#recorded-run">Watch the recording</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">Source repository</a></nav>
+        <p class="lede">A Python terminal raid across three villages. Deploy a hero and troops, then destroy every non-wall building to advance.</p>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#recorded-run">Gameplay</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a></nav>
       </header>
       <figure class="recording" id="recorded-run">
         <video controls playsinline preload="metadata" width="1200" height="720" poster="/learning/clash-of-clans-terminal-version/terminal-replay.png" aria-label="Recorded Python terminal gameplay">
@@ -52,64 +49,44 @@
           <track kind="captions" src="/learning/clash-of-clans-terminal-version/terminal-replay.vtt" srclang="en" label="English">
           <p><a href="/learning/clash-of-clans-terminal-version/terminal-replay.mp4">Download the terminal gameplay video</a></p>
         </video>
-        <figcaption>A complete terminal replay from <code>Game_no_2.txt</code> under Ubuntu on WSL, using repository revision <code>7197b2a</code>. It shows all three levels, ending at the program’s <code>YOU WIN</code> message. <a href="/learning/clash-of-clans-terminal-version/terminal-replay.mp4">Download MP4</a></figcaption>
+        <figcaption>Recorded in Ubuntu on WSL with the bundled <code>Game_no_2.txt</code> replay at <code>7197b2a</code>. <a href="/learning/clash-of-clans-terminal-version/terminal-replay.mp4">Download MP4</a></figcaption>
         <details>
           <summary>Read the visual transcript</summary>
-          <ol><li>The program displays its hero-selection menu. The saved replay selects Queen.</li>
-<li>The first village appears as a coloured grid. Repeated letters mark the footprint of larger buildings. Barbarians, archers, and balloons enter from the edges and move as the board refreshes.</li>
-<li>The replay clears levels 1 and 2. Each transition resets the troop counters and installs a new board with more defences. The Queen and her health indicator appear during play.</li>
-<li>On level 3, the attacking units take down the remaining buildings. The terminal finishes with the message YOU WIN.</li></ol>
+          <ol><li>The replay selects Queen from the hero menu.</li>
+<li>Barbarians, archers, and balloons advance across the coloured village grid.</li>
+<li>Clearing the first two layouts resets the troop counters and loads new defences.</li>
+<li>The last village falls. The terminal prints <code>YOU WIN</code>.</li></ol>
         </details>
       </figure>
       <div class="article-layout">
         <div class="article-copy">
         <section id="how-it-works" class="technical-section">
           <h2>How it works</h2>
-          <p class="technical-intro">Release 2 is a Python simulation drawn in a terminal. The board has 20 rows of 40 visible cells, with a 41st column reserved for a newline. A player selects a hero, deploys units, and moves or attacks with the hero while autonomous units and defences act each turn. The level advances when every non-wall building has been destroyed. The video on this page comes from the checked-in replay running under Ubuntu on WSL.</p>
-          <section>
-            <h3>The board stores both text and objects</h3>
-            <p><code>Game</code> holds four grids. <code>board</code> and <code>air_board</code> contain the coloured text to print. <code>map</code> and <code>air_map</code> hold entity references at the same coordinates. <code>village</code> builds the first placement of the town hall, huts, walls, cannons, and wizard towers. A multi-cell building writes its own reference into each square of its footprint, so any occupied square can identify the building that should take damage.</p>
-            <ul><li>The ground movement methods test the destination cell, clear the previous cell, update <code>x</code> and <code>y</code>, and write the troop into both grids. Those writes maintain one occupancy invariant across two storage structures.</li>
-<li><code>Game.display()</code> gives a <code>Balloon</code> priority when it shares a visible cell with a ground object. The underlying ground object is still present in <code>map</code>.</li>
-<li><code>building.display()</code> draws every square in its footprint. <code>destroy_building()</code> clears those same squares and sets <code>alive</code> to false.</li></ul>
-          </section>
-          <section>
-            <h3>A key is one input to a larger turn</h3>
-            <p><code>input_to()</code> saves the terminal settings, reads one character in raw mode, and restores the settings in a finally block. The live <code>Game.run()</code> loop records the character or adds <code>G</code> on timeout. It dispatches the key to the hero, a troop spawn, or a spell, then updates automatic movement, defensive attacks, and level or loss checks. The next printed frame shows the result of the entire turn.</p>
-            <ul><li>Choose a hero with <code>k</code> or <code>q</code> at the initial prompt. In the village, <code>j</code>, <code>k</code>, or <code>l</code> deploy the chosen hero, <code>w/a/s/d</code> move, and Space attacks.</li>
-<li>The deployment keys are <code>i/o/p</code> for barbarians, <code>t/y/u</code> for archers, and <code>z/x/c</code> for balloons. Counters restrict how many can be deployed in a level.</li>
-<li>The replay version uses the next recorded character in place of a terminal read and then pauses for <code>TP</code>, the target period from <code>constants.py</code>.</li></ul>
-          </section>
-          <section>
-            <h3>Attack methods own the targeting rules</h3>
-            <p><code>King.attack()</code> uses the hero position and facing direction to inspect nearby ground cells. <code>Queen.attack()</code> calculates a ranged target centre and then checks a surrounding area. <code>Balloon.move()</code> looks for defensive buildings and uses the air layer to travel. <code>WizardTower.attack()</code> scans for a balloon, then applies damage to air targets in a small region around it. A valid hit ultimately updates the target’s strength or health and can trigger removal from the grid.</p>
-            <ul><li>Ground troop classes keep their own search and movement rules. <code>Barbarian.move()</code> searches for a target and attempts local moves, so do not read it as a guarantee of a shortest route around obstacles.</li>
-<li>Most ground movement is inherited, while attack range, facing, target selection, and special display behaviour remain defined by the specific class.</li>
-<li><code>building.get_attack()</code> subtracts from strength and recalculates the health percentage, which controls display colour. The live frame makes that state change visible.</li></ul>
-          </section>
-          <section>
-            <h3>One replay character drives one replay loop iteration</h3>
-            <p><code>game.py</code> accumulates its input sequence in <code>input_File</code> and writes it to an unused numbered file after gameplay returns. <code>replay.py</code> reads the first line of a selected file, recreates the empty grids, and passes the string to a second <code>Game</code> implementation. The menu consumes the first hero-choice character; the loop then advances an index through the rest.</p>
-            <ul><li>The recording stores inputs rather than individual images or a copy of the world. The board is rebuilt by the game on replay.</li>
-<li>Playback depends on the initial board, the code revision, and when level changes occur. A replay from another release can diverge.</li>
-<li>Victory is checked against live non-wall buildings. The level transition clears and rebuilds the grids, giving the next level its own layout and deployment counters.</li></ul>
-          </section>
-        </section>
-        <section id="execution-flow" class="technical-section">
-          <h2>Trace a frame from input to terminal</h2>
-          <ol class="execution-flow"><li><strong>Build the world</strong><p><code>game.py</code> or <code>replay.py</code> creates <code>Game</code>, sets up the four grids, then calls <code>Choose_Character()</code> and <code>start()</code>.</p></li>
-<li><strong>Read and dispatch</strong><p><code>Game.run()</code> gets a real key or replay character. A deployment key creates a troop and inserts it into its matching village list.</p></li>
-<li><strong>Advance entities</strong><p>The hero command, troop movement, spells, and the cannon and wizard tower methods update positions, speed, and hit points.</p></li>
-<li><strong>Resolve state</strong><p>Damage can mark an entity dead and erase its grid entries. The loop checks remaining objectives and remaining troop capacity before choosing a level change, loss, or another turn.</p></li>
-<li><strong>Draw the result</strong><p>After clearing the terminal, the program walks the grid and prints ANSI-coloured symbols, the level, and the hero health indicator.</p></li></ol>
+          <ol id="execution-flow" class="execution-flow" aria-label="Trace a frame from input to terminal">
+            <li><strong>Read input.</strong> <code>Game.run()</code> dispatches a timed keypress or replay character. The live game saves keys and records <code>G</code> on timeout.</li>
+            <li><strong>Update the village.</strong> Troops move and spells change speed or health. Cannons target ground units. Wizard towers deal area damage to balloons.</li>
+            <li><strong>Draw and advance.</strong> Ground and air layers store entity maps and coloured text for the 20×40 board. <code>display()</code> draws balloons above ground units.</li>
+          </ol>
+          <p class="controls">Choose King or Queen with <code>k/q</code>, deploy the hero with <code>j/k/l</code>, move with <code>w/a/s/d</code>, and attack with Space. Deploy barbarians with <code>i/o/p</code>, archers with <code>t/y/u</code>, and balloons with <code>z/x/c</code>. Cast rage or heal with <code>m/n</code>.</p>
         </section>
         <section id="files" class="technical-section">
-          <h2>Code and file guide</h2>
-          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/game.py">game.py</a></dt><dd>Live entry point. Builds empty boards, chooses an unused replay filename, starts the game and writes the recorded inputs.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/gameplay.py">src/gameplay.py</a></dt><dd><code>Game</code> owns turn ordering, deployment, input recording, spell bookkeeping, level changes, and rendering.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/input.py">src/input.py</a></dt><dd><code>Get.__call__()</code> switches terminal modes for one keypress; <code>input_to()</code> wraps it in a Unix timer.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/village.py">src/village.py</a></dt><dd>Places the first level’s objects and keeps the per-type entity lists used by the loop.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Build_buildings.py">src/Build_buildings.py</a></dt><dd>Shared cell and building classes, damage calculation, footprint drawing, and cleanup.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_attackers.py">src/Troop_attackers.py</a></dt><dd>Shared ground troop fields, four directional moves, death cleanup, and default display.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_Queen.py">src/Troop_Queen.py</a></dt><dd>Hero subclass with direction, ranged attack centre, and area damage.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_Balloons.py">src/Troop_Balloons.py</a></dt><dd>Air-layer superclass and balloon behaviour, including defensive-building preference.</dd><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/replay_gameplay.py">replay.py and src/replay_gameplay.py</a></dt><dd>Reads a saved input stream, recreates the starting board, and consumes one replay character per game iteration.</dd></dl>
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/game.py">game.py</a></dt><dd>Starts live play and saves the input stream.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/gameplay.py">src/gameplay.py</a></dt><dd>Runs turns, spells, level checks, and rendering.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/input.py">src/input.py</a></dt><dd>Reads one key with a Unix timeout.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/village.py">src/village.py</a></dt><dd>Places buildings and groups entities by type.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Build_buildings.py">src/Build_buildings.py</a></dt><dd>Defines building health and footprint cleanup.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_attackers.py">src/Troop_attackers.py</a></dt><dd>Shares ground movement and death handling.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_King.py">src/Troop_King.py</a></dt><dd>Implements the King’s directional attack.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_Queen.py">src/Troop_Queen.py</a></dt><dd>Implements the Queen’s ranged area attack.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/Troop_Balloons.py">src/Troop_Balloons.py</a></dt><dd>Targets defences from the air layer.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/7197b2ad24678b59bd394456c9f46a1272fc42e2/src/replay_gameplay.py">src/replay_gameplay.py</a></dt><dd>Consumes one replay character per turn.</dd></div>
+          </dl>
         </section>
         <section id="worked-example" class="technical-section example">
           <h2>Run it with Python in WSL</h2>
-          <p>Run the commands in a WSL Ubuntu terminal. Keep the current directory at the checkout root, since the entry points use relative <code>src</code> and <code>replays</code> directories. Launch live play or play back the same bundled input used for the video.</p>
+          <p>From an Ubuntu WSL terminal, run the bundled replay from the checkout root.</p>
           <pre tabindex="0"><code>git clone https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version.git
 cd Clash-of-Clans-Terminal-Version
 git checkout 7197b2ad24678b59bd394456c9f46a1272fc42e2
@@ -118,66 +95,37 @@ python3 -m venv .venv
 python -m pip install colorama==0.4.6
 python replay.py Game_no_2.txt
 # For a new live session, run: python game.py</code></pre>
-          <p><strong>Result.</strong> <code>Game_no_2.txt</code> selects Queen, deploys troops and clears all three levels. The terminal prints <code>YOU WIN</code> and the process exits successfully. The separate bundled <code>Game_no_144.txt</code> exposed an input exhaustion bug.</p>
-          <p class="provenance">Verified by executing the checked-in replay in Ubuntu on WSL with Python 3.14.4 and Colorama 0.4.6. The MP4 interprets the actual ANSI terminal output, preserves the game frames, and adds a small labelled legend and intro/outro holds.</p>
+          <p>The Queen’s raid clears all three levels and exits after <code>YOU WIN</code>.</p>
+          <p class="provenance">Executed with Python 3.14.4 and Colorama 0.4.6.</p>
         </section>
         <section id="engineering-decisions" class="technical-section">
           <h2>Object-oriented design</h2>
-          <div class="decision">
-            <h3>Inheritance reuses entity behaviour</h3>
-            <p><code>King</code>, <code>Queen</code>, <code>Archer</code>, and <code>Barbarian</code> inherit from <code>attackers</code>. The shared four movement methods keep collision checks and grid updates consistent. <code>town_Hall</code>, <code>hut</code>, and <code>wall</code> can likewise reuse the <code>building</code> footprint and health routines while passing different defaults.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> <code>Balloon</code> needs the air layer and uses a parallel <code>air_attackers</code> base. That separation is useful for collision rules but repeats some lifetime and display mechanics.</p>
-          </div>
-          <div class="decision">
-            <h3>Polymorphism varies drawing and destruction</h3>
-            <p><code>Game.display()</code> calls <code>display()</code> on the object stored in the grid. An overriding method can change a troop’s colour or a defence’s appearance without a separate renderer for every concrete class. <code>cannon.destroy_building()</code> resets its active state before delegating footprint cleanup to its parent.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Dispatch is only partly polymorphic. The controller still tests names such as <code>Balloon</code> and <code>Cannon</code>, and some ordinary buildings do not implement the same attack interface as defences.</p>
-          </div>
-          <div class="decision">
-            <h3>Encapsulation puts invariant updates behind methods</h3>
-            <p><code>building.get_attack()</code> centralises subtraction, health conversion, and deciding when to remove the building. <code>attackers.death()</code> keeps the <code>alive</code> flag and occupancy changes together, reducing the number of places that need to remember both updates.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Python attributes remain public. The game loop and defensive classes still mutate fields such as <code>speed</code>, <code>health</code>, or <code>strength</code> directly, so the class boundaries do not fully protect those invariants.</p>
-          </div>
-          <div class="decision">
-            <h3>Abstraction hides the details of a command</h3>
-            <p>A spacebar command invokes the hero’s <code>attack()</code> method. The input branch deals with a command and a hero instead of knowing every target cell. The same general command can drive the King’s directional attack or the Queen’s ranged area attack.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> There is no shared abstract hero interface. Live and replay controllers both spell out the King and Queen cases, creating duplication even though their call sites use the same idea.</p>
-          </div>
-          <div class="decision">
-            <h3>Composition gives the game a world of smaller objects</h3>
-            <p><code>Game</code> owns the village, which owns lists of buildings and troops. The turn can coordinate interactions while entities retain their individual coordinates, strength, and targeting rules.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Entities also hold references back to <code>Game</code> and write directly into its grids. It is harder to unit-test movement and damage without constructing a small game world.</p>
+          <ul>
+            <li><strong>Inheritance.</strong> <code>King</code>, <code>Queen</code>, <code>Archer</code>, and <code>Barbarian</code> reuse <code>attackers</code> for collision checks and grid updates. <span class="tradeoff"><code>air_attackers</code> repeats some cleanup code.</span></li>
+            <li><strong>Polymorphism.</strong> <code>Game.display()</code> calls each entity’s <code>display()</code>, letting subclasses choose their appearance. <span class="tradeoff">The renderer still checks for <code>Balloon</code> by name.</span></li>
+            <li><strong>Encapsulation.</strong> <code>building.get_attack()</code> updates strength and health together and removes destroyed buildings. <span class="tradeoff">The controller can still change entity fields directly.</span></li>
+            <li><strong>Abstraction.</strong> <code>King.attack()</code> and <code>Queen.attack()</code> hide melee and ranged targeting behind the same operation. <span class="tradeoff">The controller keeps separate input branches for each hero.</span></li>
+          </ul>
+          <div id="known-limits" class="known-limits">
+            <h3>Limits</h3>
+            <ul><li>The two controllers must stay in sync. <code>Game_no_144.txt</code> ran out of replay characters at level 3 and raised <code>IndexError</code>.</li></ul>
           </div>
         </section>
-        <section id="known-limits" class="technical-section">
-          <h2>Known limits</h2>
-          <ul><li>The live and replay loops are separate copies of the game controller. Timing and rule changes need to stay in sync for a replay to remain representative.</li>
-<li>The replay loop does not check the input index before reading its next character. In a separate WSL test, <code>Game_no_144.txt</code> ran out of input on level 3 and raised <code>IndexError</code>.</li>
-<li>Raw keyboard input relies on <code>termios</code> and Unix signals, so this documented run uses WSL. A native Windows Python terminal is a different runtime.</li>
-<li>The status indicators and ASCII display are part of the coursework implementation. The video records that implementation with no added gameplay or commercial game assets.</li></ul>
-        </section>
-          <section class="challenge">
-            <h2>Try it</h2>
-            <h3>Dispatch the library cart</h3>
-            <p>For an original 3×3 library simulation, a cart starts at row 0, column 0. Its tick inputs are right, down, wait, right. Which four positions should your replay test expect?</p>
-            <ol><li>Apply one action per tick in the order recorded.</li>
-<li>Interpret wait as a state-preserving action.</li>
-<li>Record the cart’s state after each tick to make the first mismatch identifiable.</li></ol>
+          <details>
+            <summary>Try it · Predict a replay divergence</summary>
+            <p>If you delete one G from the middle of a replay, can the next command produce a different board?</p>
+            <ol><li>Find where the live loop records G.</li>
+<li>Follow one replay turn after it reads G.</li></ol>
             <details>
               <summary>Reveal the worked answer</summary>
-              <p>The four positions are (0, 1), (1, 1), (1, 1), and (1, 2). An event log can reconstruct them when both runs use the same initial state, coordinate conventions, and transition rules.</p>
+              <p>Yes. A timeout still advances autonomous troops and defences. Removing G skips that turn, so the next command can act on different positions or health.</p>
             </details>
-          </section>
+          </details>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
-        <nav aria-label="On this page" class="article-outline">
-          <h2>On this page</h2>
-          <ul role="list"><li><a href="#recorded-run">Game recording</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">Trace a frame from input to terminal</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Run it with Python in WSL</a></li><li><a href="#engineering-decisions">Object-oriented design</a></li><li><a href="#known-limits">Known limits</a></li></ul>
-        </nav>
         <section>
           <h2>Sources</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a></li>
-<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/README.md">Course project README</a></li>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/README.md">Course project README</a></li>
 <li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/game.py">Python game entry point</a></li>
 <li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/src/gameplay.py#L145">Live gameplay loop</a></li>
 <li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/replay.py">Python replay entry point</a></li></ul>

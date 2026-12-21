@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A C terminal recommender built with AVL trees, a friendship graph, and separate ranking rules for new and connected users.">
+  <meta name="description" content="A C friend recommender built with AVL trees and a friendship graph.">
   <meta name="color-scheme" content="dark light">
   <title>Amigos | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/amigos/">
@@ -40,94 +40,54 @@
     <article>
       <header class="article-heading">
         <h1>Amigos</h1>
-        <p class="lede">A C terminal recommender built with AVL trees, a friendship graph, and separate ranking rules for new and connected users.</p>
-        <ul class="topics" aria-label="Topics" role="list"><li>Graph traversal</li>
-<li>AVL trees</li>
-<li>Recommendation design</li></ul>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/amigos">Source repository</a></nav>
+        <p class="lede">Amigos is a C terminal recommender. It scores profiles for new users and follows directed friendships for connected users. On Linux, build with <code>make com</code>, then start with <code>make run</code>.</p>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a></nav>
       </header>
 
       <div class="article-layout">
         <div class="article-copy">
         <section id="how-it-works" class="technical-section">
           <h2>How it works</h2>
-          <p class="technical-intro">Amigos is a C terminal application that stores user profiles, manages directed friendship links, and recommends contacts in two ways. A new profile receives a ranked list based on manually weighted profile fields. A profile with outgoing friendships receives suggestions by traversing its reachable network. The two implementations expose the practical difference between recommending from attributes and recommending from existing relationships.</p>
-          <section>
-            <h3>Start the program and follow a user ID</h3>
-            <p>main.c calls banner, authentication, initialize, and mainMenu in order. initialize creates the FriendNetwork, the heap of reusable IDs, and optionally imports profile data. The terminal menus dispatch actions to the core functions. User records live in an array indexed by UID, where an unused record has UID zero. findUID either advances the next unused ID or takes a smaller recycled ID from the min-heap.</p>
-            <ul><li>From the repository root, make com builds the program and make run starts the terminal menu on Linux.</li>
-<li>Each User holds a pointer to its own friend-list tree. Names and profile fields live in User records instead of being duplicated along every edge.</li>
-<li>The graph view is optional and uses Graphviz to turn the DOT export into a PNG. The program can manage links and recommend contacts without Graphviz.</li></ul>
-          </section>
-          <section>
-            <h3>Store one outgoing friendship as a tree entry</h3>
-            <p>addFriendship inserts the destination UID into the source user&#x27;s AVL tree through insertTreeNode. It updates the root pointer because a rotation can change which node is at the root. Adding 1 → 2 leaves the reciprocal link as a separate operation. During traversal, singlePass visits the left subtree, the current UID, and the right subtree, which enqueues unseen IDs in increasing order within one friend list.</p>
-            <ul><li>Inserting IDs 4, 2, 3 produces a left-right rebalance with 3 at the root and preserves the sorted traversal 2, 3, 4.</li>
-<li>Balancing bounds tree height for inserts and deletes. The current findFriend recursively searches both sides when needed, so membership can take linear time in the number of neighbors.</li>
-<li>The visited array is indexed by UID and is marked when an ID is added to a queue. That keeps a reachable vertex from being enqueued again.</li></ul>
-          </section>
-          <section>
-            <h3>Cold start with CompatiFriend and countingSort</h3>
-            <p>recommendFriendsNewUser scores user profiles with CompatiFriend and saves UID-and-score pairs in an array. The age contribution is ten minus the absolute difference. The source assigns five for equal gender strings and ten for unequal ones. Matching job and university contribute forty and thirty points, respectively. Matching city and country each contribute five. countingSort uses integer score counts, then reverses the result for descending order. The displayed percentage is a heuristic chosen in the coursework.</p>
-            <ul><li>Counting sort costs O(n + k) time for n entries and k possible score values when the scores stay in the expected range.</li>
-<li>The menu examines the first ten ranked entries and filters self and unused records on display. The number of results can therefore be smaller than ten.</li>
-<li>The chosen profile fields, weights, and final reversal influence order and tie handling. Neither a shared attribute nor a high score confirms a likely real-world friendship.</li></ul>
-          </section>
-          <section>
-            <h3>Follow the existing network by breadth-first search</h3>
-            <p>recommendFriendsExistingUser starts with two queues. The frontier begins with the current profile&#x27;s direct friends. A separate alreadyfriend array lets the function skip direct friends when building the output. Each dequeued UID contributes its own outgoing neighbors to the frontier. The process continues until the frontier empties, so the displayed queue can include contacts several hops away.</p>
-            <ul><li>For edges 1 → {2, 3}, 2 → 4, 3 → 4, and 4 → 5, the frontier finds 4 before 5. The direct contacts 2 and 3 are excluded from the output.</li>
-<li>Both paths from 1 to 4 yield a single candidate. BFS discovery order determines the output order.</li>
-<li>The output membership helper scans a queue, so the whole menu path has extra work beyond a textbook adjacency-list BFS bound.</li></ul>
-          </section>
-        </section>
-        <section id="execution-flow" class="technical-section">
-          <h2>From the terminal menu to suggested UIDs</h2>
-          <ol class="execution-flow"><li><strong>Open recommendations</strong><p>The friendship menu dispatches to recommendFriendsMenu and chooses the new-user or existing-user path.</p></li>
-<li><strong>Read a UID</strong><p>The corresponding record and friend-list pointer are read from network-&gt;userList.</p></li>
-<li><strong>Generate candidates</strong><p>The cold-start path scores profiles and sorts them. The existing-user path traverses outgoing friendships with a FIFO frontier.</p></li>
-<li><strong>Display and act</strong><p>The chosen routine prints profiles matching the candidate IDs. A confirmed addition updates the source user&#x27;s tree.</p></li></ol>
+          <ol id="execution-flow" class="execution-flow" aria-label="Recommendation flow">
+            <li><strong>Look up the user.</strong> <code>recommendFriendsMenu</code> looks up the UID in <code>network-&gt;userList</code>.</li>
+            <li><strong>Score candidate profiles.</strong> <code>CompatiFriend</code> weights fields such as job and university. <code>countingSort</code> ranks the integer scores.</li>
+            <li><strong>Find reachable users by BFS.</strong> <code>recommendFriendsExistingUser</code> starts with direct friends, marks UIDs when queued, and returns reachable users beyond the direct links.</li>
+          </ol>
         </section>
         <section id="files" class="technical-section">
-          <h2>Code and file guide</h2>
-          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/main.c">main.c</a></dt><dd>Entry point. Starts authentication, graph initialization, and the menu loop.</dd><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.h">utils/amigos.h</a></dt><dd>Declares User, FriendNetwork, AVL node, heap, queue, and their C interfaces.</dd><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/interface.c">utils/interface.c</a></dt><dd>Routes menu choices to user management, friendship actions, and recommendations.</dd><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.c">utils/amigos.c</a></dt><dd>Owns the network and implements profile management, directed edge updates, both recommenders, and Graphviz export.</dd><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/friendlist.c">utils/friendlist.c</a></dt><dd>Implements AVL rotations and updates, queue operations, and the sorted singlePass traversal.</dd><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/tokencounter.c">utils/tokencounter.c</a></dt><dd>Maintains the min-heap used to recycle user IDs.</dd></dl>
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/main.c">main.c</a></dt><dd>Starts authentication, initializes the network, and opens the menu.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.h">utils/amigos.h</a></dt><dd>Declares profiles, the friendship graph, and its containers.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/interface.c">utils/interface.c</a></dt><dd>Routes menu actions.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.c">utils/amigos.c</a></dt><dd>Manages profiles, friendships, recommendations, and Graphviz export.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/friendlist.c">utils/friendlist.c</a></dt><dd>Implements AVL updates and traversal queues.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/tokencounter.c">utils/tokencounter.c</a></dt><dd>Recycles IDs in a min-heap.</dd></div>
+          </dl>
         </section>
         <section id="worked-example" class="technical-section example">
-          <h2>Run the actual C scoring and tree routines</h2>
-          <p>An offline harness linked the repository&#x27;s C modules against synthetic User records. The 24-year-old sample profile shares a job, university, and country with UID 2 two years older, producing 8 + 5 + 40 + 30 + 0 + 5 = 88. UID 3 shares university, city, and country, differs in gender, and is the same age, producing 10 + 10 + 0 + 30 + 5 + 5 = 60. Separately, the harness inserted directed links from UID 1 to 4, 2, and 3 in that order.</p>
+          <h2>Profile scores and AVL order</h2>
+          <p>Score two synthetic profiles, then insert directed links from UID 1 to 4, 2, and 3.</p>
           <pre tabindex="0"><code>Before sorting: user 2 = 88, user 3 = 60
 After sorting: user 2, user 3
 AVL traversal enqueues: 2 3 4</code></pre>
-          <p><strong>Result.</strong> The compiled scoring routine ranked 2 first. The traversal returned sorted IDs despite insertion in a different order, showing that the AVL tree preserves key ordering through a rotation.</p>
-          <p class="provenance">Executed the repository&#x27;s createGraph, addFriendship, singlePass, CompatiFriend, and countingSort at commit 8b602ab with GCC on Windows using a synthetic harness. The interactive menu and optional remote import were outside this test.</p>
+          <p>UID 2 ranks first. AVL rotations preserve sorted traversal.</p>
+          <p class="provenance">Executed repository C routines with GCC and synthetic records at commit <code>8b602ab</code>.</p>
         </section>
         <section id="engineering-decisions" class="technical-section">
           <h2>Design decisions</h2>
-          <div class="decision">
-            <h3>UID-indexed array with an AVL tree for each adjacency set</h3>
-            <p>Direct profile lookup and balanced storage for outgoing links.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Array capacity is chosen in advance. Testing membership by scanning both subtrees leaves room for a key-directed search.</p>
-          </div>
-          <div class="decision">
-            <h3>Two independent candidate generators</h3>
-            <p>A new profile with no links still gets suggestions, while a connected profile can explore graph neighborhoods.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Profile scoring depends on manually weighted attributes. Graph distance alone can prioritize structurally close but otherwise unrelated candidates.</p>
-          </div>
-          <div class="decision">
-            <h3>Min-heap for recycled IDs</h3>
-            <p>Finds the smallest reusable ID without scanning the entire array.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Deleted slots, reused IDs, and incoming links must be handled consistently.</p>
+          <ul>
+            <li><strong>UID array and AVL adjacency.</strong> Index profiles by UID and keep outgoing links balanced. <span class="tradeoff"><code>findFriend</code> can scan both branches, so lookup may be linear.</span></li>
+            <li><strong>Two ranking methods.</strong> Score profiles before friendships exist and use BFS once they do. <span class="tradeoff">Manual weights and graph proximity are heuristics.</span></li>
+          </ul>
+          <div id="known-limits" class="known-limits">
+            <h3>Limits</h3>
+            <ul><li>Profiles and links live in memory during the session.</li>
+<li>The score array assumes a fixed range.</li></ul>
           </div>
         </section>
-        <section id="known-limits" class="technical-section">
-          <h2>Known limits</h2>
-          <ul><li>The main application is a local prototype with an in-memory network. Treat the repository&#x27;s data import as a coursework fixture and use synthetic records for demonstrations.</li>
-<li>The Makefile builds the AVL-based implementation. utils/redblack.c is a separate experimental implementation and is outside that build.</li>
-<li>The score count array assumes a fixed integer domain. Evaluate score boundaries before applying the recommender to new profile data.</li></ul>
-        </section>
-          <section class="challenge">
-            <h2>Try it</h2>
-            <h3>The potluck introduction</h3>
+          <details>
+            <summary>Try it · The potluck introduction</summary>
             <p>In a toy friendship graph, Asha knows Bo and Celia. Bo knows Dani, and Celia knows Dani and Eli. Suggest people at exactly two hops from Asha, then rank them by the number of mutual friends.</p>
             <ol><li>Start with Asha’s direct neighbors.</li>
 <li>Take one more step from each neighbor, dropping Asha and her current friends.</li>
@@ -136,17 +96,12 @@ AVL traversal enqueues: 2 3 4</code></pre>
               <summary>Reveal the worked answer</summary>
               <p>Dani ranks first with two mutual friends, Bo and Celia. Eli ranks second with one, Celia. Two paths to Dani produce one candidate. This shared-neighbor score is the exercise’s rule. The repository supplies the graph-traversal case study.</p>
             </details>
-          </section>
+          </details>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
-        <nav aria-label="On this page" class="article-outline">
-          <h2>On this page</h2>
-          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From the terminal menu to suggested UIDs</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Run the actual C scoring and tree routines</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
-        </nav>
         <section>
           <h2>Sources</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a></li>
-<li><a href="https://github.com/freyam/amigos/blob/main/README.md">Amigos project overview and original acknowledgments</a></li>
+          <ul role="list"><li><a href="https://github.com/freyam/amigos/blob/main/README.md">Amigos project overview and original acknowledgments</a></li>
 <li><a href="https://github.com/freyam/amigos/blob/main/src/data-structures-and-algorithms-report.pdf">Project report on data structures and algorithms</a></li>
 <li><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.c#L608">C recommendation routines</a></li>
 <li><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/friendlist.c">C friendship lists and AVL operations</a></li></ul>

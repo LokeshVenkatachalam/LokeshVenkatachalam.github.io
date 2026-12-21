@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A course brief and worked examples on SIMD, tiled matrix multiplication, memory bandwidth, and performance counters.">
+  <meta name="description" content="SIMD, matrix tiling, and performance counters.">
   <meta name="color-scheme" content="dark light">
   <title>Advanced Computer Architecture | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/">
@@ -40,61 +40,30 @@
     <article>
       <header class="article-heading">
         <h1>Advanced Computer Architecture</h1>
-        <p class="lede">A course brief and worked examples on SIMD, tiled matrix multiplication, memory bandwidth, and performance counters.</p>
-        <ul class="topics" aria-label="Topics" role="list"><li>Instruction count</li>
-<li>Cycles per instruction</li>
-<li>Cache misses</li></ul>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private source repository</a></nav>
+        <p class="lede">The assignment brief studies SIMD, cache locality in matrix multiplication, and cache simulation.</p>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private GitHub repository</a></nav>
       </header>
 
       <div class="article-layout">
         <div class="article-copy">
         <section id="how-it-works" class="technical-section">
           <h2>How it works</h2>
-          <p class="technical-intro">A performance-engineering assignment archive organized around three investigations: vector instructions, matrix multiplication and cache locality, and simulated cache configuration. The private repository contains the assignment brief and no submitted kernels, measurement logs, or plots. This walkthrough provides an original experiment design and worked analysis using the same architectural concepts.</p>
-          <section>
-            <h3>Separate arithmetic width from memory traffic</h3>
-            <p>The brief uses vector kernels, including a dot product, to investigate SIMD and memory bandwidth. Begin with a scalar reference and compare it against a vector implementation using identical data and precision. For a dot product, products can be accumulated in parallel lanes, then reduced horizontally after the loop. Check the scalar remainder when the array size does not fill the last vector.</p>
-            <ul><li>Check the numerical error before timing, since reassociating floating-point additions can alter rounding.</li>
-<li>Measure comparable builds. Automatic vectorization can make an optimized scalar source a vectorized executable.</li>
-<li>For long arrays outside cache, a dot product performs two arithmetic operations per element while streaming two inputs. For 32-bit inputs, a simple input-only model gives 0.25 operations per byte.</li></ul>
-          </section>
-          <section>
-            <h3>Use counters to study the matrix loop</h3>
-            <p>The memory-hierarchy portion calls for observing instruction counts, cycles per instruction, and cache behavior over several matrix sizes. In row-major storage, fixed-row access advances through nearby values. A naïve matrix product can traverse one operand down columns in its innermost loop, causing long address strides. Change loop order or tile the matrices to improve reuse, then compare against the same reference product.</p>
-            <ul><li>Compute CPI as cycles divided by instructions from the same measurement interval.</li>
-<li>Sweep matrix size far enough to move working sets between cache levels and main memory.</li>
-<li>Keep initialization, correctness checks, and cached versus cold runs outside the timed kernel unless those phases are part of the question.</li></ul>
-          </section>
-          <section>
-            <h3>Compare tiles with recursive subproblems</h3>
-            <p>The brief asks for tiled and recursive multiplication comparisons. A tiled loop keeps blocks of the operands and result near each other while it reuses them. A recursive split can produce reuse at several problem sizes, with a base case that can use a simple tight loop. The useful question is whether fewer misses offset extra loop, partition, and instruction overhead for a given input and cache configuration.</p>
-            <ul><li>Estimate a tile&#x27;s working set before selecting trial sizes, then measure neighboring sizes to test the estimate.</li>
-<li>Report instruction count and miss rate together. Either can move in the opposite direction from elapsed time.</li>
-<li>Validate the same arithmetic output before comparing layouts or traversal orders.</li></ul>
-          </section>
-          <section>
-            <h3>Treat the cache simulator as a model</h3>
-            <p>The final investigation varies cache capacities and observes miss behavior under a specified cache model. A reproducible sweep records the input, simulator settings, event being reported, and result for each configuration. Compare trends within that model, then use hardware measurements to investigate whether the same behavior appears on a real processor.</p>
-            <ul><li>Hold line size, associativity, and replacement assumptions fixed when isolating cache capacity.</li>
-<li>Read the simulator&#x27;s reported level and event before interpreting a miss ratio.</li>
-<li>If a tiled working set almost fits by capacity, conflicts and other process data can still change the observed hit rate.</li></ul>
-          </section>
-        </section>
-        <section id="execution-flow" class="technical-section">
-          <h2>From correct kernel to interpretable result</h2>
-          <ol class="execution-flow"><li><strong>Establish a baseline</strong><p>Implement the simplest correct loop, choose deterministic inputs, and retain its output as a reference.</p></li>
-<li><strong>Change one mechanism</strong><p>Introduce vector lanes, tiling, or recursion independently so the measured difference has a clear candidate explanation.</p></li>
-<li><strong>Collect paired metrics</strong><p>Compare output error, elapsed time, instruction count, and cache events for the same case.</p></li>
-<li><strong>Explain the regime</strong><p>Use working-set size, arithmetic intensity, and counter evidence to distinguish reuse, bandwidth, and compute effects.</p></li></ol>
+          <ol id="execution-flow" class="execution-flow" aria-label="How to measure a kernel">
+            <li><strong>Check a scalar reference.</strong> Use identical inputs and precision. Check correctness before timing.</li>
+            <li><strong>Change one mechanism.</strong> Compare SIMD, tiled multiplication, or recursive multiplication against the baseline. Handle the SIMD tail.</li>
+            <li><strong>Sweep the working set.</strong> Vary input size and record runtime, instructions, cycles per instruction, and cache misses.</li>
+          </ol>
         </section>
         <section id="files" class="technical-section">
-          <h2>Code and file guide</h2>
-          <dl class="file-guide"><dt><code>Assignment-1/Assignment_1_ACA.pdf</code></dt><dd>Restricted assignment brief covering SIMD, bandwidth, counters, tiled and recursive matrix multiplication, and cache simulation.</dd><dt><code>README.md</code></dt><dd>Repository entry point. The archive has no vector kernel or matrix implementation to run.</dd></dl>
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><code>Assignment-1/Assignment_1_ACA.pdf</code></dt><dd>Assignment brief covering vector kernels, matrix traversal, and cache simulation.</dd></div>
+            <div><dt><code>README.md</code></dt><dd>Repository entry point.</dd></div>
+          </dl>
         </section>
         <section id="worked-example" class="technical-section example">
-          <h2>Estimate what three matrix tiles need</h2>
-          <p>Use an original three-square-tile model with 64-bit elements and 32 KiB of usable capacity. It counts one tile each from the two input matrices and the result. Use the greatest side whose raw tile data fits to begin a sweep of candidate tile sizes.</p>
+          <h2>How large can a matrix tile be?</h2>
+          <p>Assume three square tiles of 64-bit values share 32 KiB.</p>
           <pre tabindex="0"><code>from math import isqrt
 
 capacity = 32 * 1024
@@ -103,30 +72,22 @@ tile_count = 3
 edge = isqrt(capacity // (tile_count * bytes_per_cell))
 print(edge, tile_count * bytes_per_cell * edge ** 2)
 print(32, tile_count * bytes_per_cell * 32 ** 2)</code></pre>
-          <p><strong>Result.</strong> The first line is 36 31104. A side of 32 uses 24,576 bytes and leaves 8,192 bytes of nominal headroom. A side of 37 would use 32,856 bytes and exceed the model&#x27;s capacity. Test both alignment and measured misses before choosing a tile.</p>
-          <p class="provenance">Original Python size model, executed and checked. The values come from capacity arithmetic.</p>
+          <p>A side of 36 fits at 31,104 bytes. A side of 32 uses 24,576 bytes and leaves 8,192 free.</p>
+          <p class="provenance">Executed Python capacity model.</p>
         </section>
         <section id="engineering-decisions" class="technical-section">
           <h2>Design decisions</h2>
-          <div class="decision">
-            <h3>Use a scalar correctness baseline</h3>
-            <p>A known output separates optimization mistakes from performance effects.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> The reference must use comparable precision and input handling, and should stay outside the measured window.</p>
-          </div>
-          <div class="decision">
-            <h3>Pair event counters with a controlled cache model</h3>
-            <p>A simulator gives repeatable what-if comparisons, while counters expose behavior on an actual machine.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> Model assumptions can erase real conflicts and prefetching. Hardware event definitions and availability vary by CPU.</p>
+          <ul>
+            <li><strong>Tile row-major multiplication.</strong> Nearby accesses reuse cached data and avoid long column strides. <span class="tradeoff">Tiling adds loop overhead. The best tile size depends on cache behavior.</span></li>
+            <li><strong>Pair simulation with counters.</strong> Vary cache capacity in a controlled model, then measure hardware behavior. <span class="tradeoff">Simulator assumptions can miss real conflicts and prefetching.</span></li>
+          </ul>
+          <div id="known-limits" class="known-limits">
+            <h3>Limits</h3>
+            <ul><li>The repository contains the brief. Kernel implementations and measurements were unavailable in the archive.</li></ul>
           </div>
         </section>
-        <section id="known-limits" class="technical-section">
-          <h2>Known limits</h2>
-          <ul><li>The primary repository artifact is the assignment brief. The example here provides a separate, reproducible lab for the architecture concepts.</li>
-<li>The tile model omits addresses, replacement behavior, compiler transformations, and extra working data.</li></ul>
-        </section>
-          <section class="challenge">
-            <h2>Try it</h2>
-            <h3>The forty-cycle detour</h3>
+          <details>
+            <summary>Try it · The forty-cycle detour</summary>
             <p>A toy CPU has a base CPI of 1. A workload has 30 cache misses per 1,000 instructions at 40 extra cycles each. A new layout halves the miss count. Assume equal instruction counts and clock frequencies, and no overlap between penalties.</p>
             <ol><li>Compute the original extra cycles per instruction.</li>
 <li>Compute the new CPI with 15 misses per 1,000 instructions.</li>
@@ -135,17 +96,12 @@ print(32, tile_count * bytes_per_cell * 32 ** 2)</code></pre>
               <summary>Reveal the worked answer</summary>
               <p>Original CPI is 1 + 0.03 × 40 = 2.2. New CPI is 1 + 0.015 × 40 = 1.6. With the same number of instructions and seconds per cycle, the model predicts a 1.375× speedup.</p>
             </details>
-          </section>
+          </details>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
-        <nav aria-label="On this page" class="article-outline">
-          <h2>On this page</h2>
-          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">From correct kernel to interpretable result</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Estimate what three matrix tiles need</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
-        </nav>
         <section>
           <h2>Sources</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private GitHub repository</a></li>
-<li><a href="https://computationstructures.org/lectures/caches/caches.html">Computation Structures on the memory hierarchy</a></li>
+          <ul role="list"><li><a href="https://computationstructures.org/lectures/caches/caches.html">Computation Structures on the memory hierarchy</a></li>
 <li><a href="https://computationstructures.org/lectures/performance/performance.html">Computation Structures on performance measures</a></li></ul>
         </section>
         <section>

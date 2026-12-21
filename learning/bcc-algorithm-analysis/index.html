@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Which parts of a graph stay connected when a vertex or edge fails? This spring 2022 project compares Tarjan&#x27;s depth-first search approach with Jens M. Schmidt&#x27;s chain decomposition, with C++ implementations and a joint report.">
+  <meta name="description" content="Compare Tarjan’s DFS with Schmidt’s chain decomposition in C++.">
   <meta name="color-scheme" content="dark light">
   <title>Biconnected Components Algorithm Analysis | Lokesh Venkatachalam</title>
   <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/bcc-algorithm-analysis/">
@@ -40,61 +40,33 @@
     <article>
       <header class="article-heading">
         <h1>Biconnected Components Algorithm Analysis</h1>
-        <p class="lede">Which parts of a graph stay connected when a vertex or edge fails? This spring 2022 project compares Tarjan&#x27;s depth-first search approach with Jens M. Schmidt&#x27;s chain decomposition, with C++ implementations and a joint report.</p>
-        <ul class="topics" aria-label="Topics" role="list"><li>Articulation points and bridges</li>
-<li>DFS discovery times and low values</li>
-<li>Chain decomposition</li></ul>
-        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Worked example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis">Source repository</a></nav>
+        <p class="lede">Two C++ drivers study undirected graphs. Tarjan prints biconnected vertex sets. Schmidt prints DFS chains and a cycle-count classification.</p>
+        <nav class="article-actions jump-links" aria-label="Quick links"><a href="#worked-example">Example</a><a href="#files">Code and files</a><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis">GitHub repository</a></nav>
       </header>
 
       <div class="article-layout">
         <div class="article-copy">
         <section id="how-it-works" class="technical-section">
           <h2>How it works</h2>
-          <p class="technical-intro">The project gives two ways to inspect biconnectivity in the same undirected graph. Lokesh Venkatachalam&#x27;s Tarjan implementation prints the vertex set of each block using low values and a stack. Yash Mehan&#x27;s Schmidt implementation prints DFS chains and a cycle-count classification. Running both on a small graph can show whether their output contracts answer the same question.</p>
-          <section>
-            <h3>The input is an undirected edge list</h3>
-            <p>Each executable reads a vertex count and an edge count, followed by that many endpoint pairs. The drivers use one-based vertex IDs. The input routine inserts each edge into both adjacency lists. Every endpoint should therefore be in the range 1 through n, and each undirected edge should be supplied once in these examples.</p>
-            <ul><li>Use an ordinary graph without self-loops or duplicate edges for the supplied demonstration.</li>
-<li>Input order determines the DFS trace. Compare block memberships rather than treating block order as part of the mathematical result.</li>
-<li>A bridge appears as a two-vertex block in the Tarjan driver&#x27;s convention.</li></ul>
-          </section>
-          <section>
-            <h3>Tarjan finds block boundaries while DFS unwinds</h3>
-            <p>DFS assigns a discovery number and initializes low to that number. It pushes the edge used to discover each child and combines low values when the call returns. For a non-root vertex v, a child with low at least discovery_time[v] cannot reach a strict ancestor of v through that subtree. The code pops the pending stack suffix through the edge to that child, collects its endpoints in a set, and prints them as a block. The independent root case uses the count of DFS-tree children.</p>
-            <ul><li>The adjacency structure preserves a route from each vertex to all its neighbors.</li>
-<li>The stack holds edge records until the routine knows the boundary of the block that owns them.</li>
-<li>biconnected_components starts DFS from every unvisited vertex and drains any residual stack after the current root is finished.</li></ul>
-          </section>
-          <section>
-            <h3>Schmidt enumerates chains from the DFS tree</h3>
-            <p>The Schmidt driver saves tree parents, DFS visitation order, and back edges indexed by their earlier-discovered endpoint. Its second pass follows each recorded back edge to a descendant and then follows tree parents until it reaches a marked vertex. Jen-Schmidt.cpp prints the path. Check-Jen.cpp suppresses those per-chain lines by default and keeps the cycle-count message.</p>
-            <ul><li>The DFS records parent links in dfs_tree and groups back edges in back_edges.</li>
-<li>The second pass uses schmidt_visited to stop at a vertex marked by an earlier traversal.</li>
-<li>The final message counts returning chains. It does not enumerate every edge block or report all bridges.</li></ul>
-          </section>
-          <section>
-            <h3>An independent check can catch apparent agreement</h3>
-            <p>A graph containing one triangle and a tail has one cycle and one bridge. The tested Tarjan executable prints two blocks. The Schmidt driver prints the triangle chain and labels the graph one block from its cycle count. That concrete disagreement distinguishes an implementation&#x27;s emitted classification from the result expected for the full graph.</p>
-            <ul><li>Use a path and a single cycle as minimal independent controls.</li>
-<li>Add two cycles joined by one bridge to test how a single edge is represented.</li>
-<li>Verify disconnected and acyclic cases separately, since the Schmidt drivers start from vertex 1 and have no cycle-count message when the count is zero.</li></ul>
-          </section>
-        </section>
-        <section id="execution-flow" class="technical-section">
-          <h2>Read one graph, then compare the two outputs</h2>
-          <ol class="execution-flow"><li><strong>Build adjacency</strong><p>Insert the endpoint pair symmetrically into the undirected graph.</p></li>
-<li><strong>Make the DFS tree explicit</strong><p>Discover vertices in neighbor order and distinguish tree edges from edges returning to ancestors.</p></li>
-<li><strong>Resolve graph structure</strong><p>Tarjan uses low values to decide when to pop a block. Schmidt uses parent links and marked vertices to trace chains.</p></li>
-<li><strong>Check the contract</strong><p>Compare Tarjan&#x27;s printed sets with expected blocks, and compare Schmidt&#x27;s printed paths with expected cycles and chains.</p></li></ol>
+          <ol id="execution-flow" class="execution-flow" aria-label="From edge list to blocks and chains">
+            <li><strong>Build adjacency.</strong> Insert each one-based edge in both directions.</li>
+            <li><strong>Split at low values.</strong> Tarjan pops a block when the child&#x27;s low value is at least the parent&#x27;s discovery time. The root uses its child count.</li>
+            <li><strong>Trace chains.</strong> Schmidt follows back edges and DFS parents until it reaches a marked vertex.</li>
+          </ol>
         </section>
         <section id="files" class="technical-section">
-          <h2>Code and file guide</h2>
-          <dl class="file-guide"><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Tarzan-articulation-point-Biconnected-Components.cpp">Tarzan-articulation-point-Biconnected-Components.cpp</a></dt><dd>Tarjan implementation, adjacency lists, DFS low values, edge stack, and block output.</dd><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Tarzan-articulation-point-Biconnected-Components-vertex.cpp">Tarzan-articulation-point-Biconnected-Components-vertex.cpp</a></dt><dd>Companion Tarjan source with similar endpoint-set output.</dd><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Jen-Schmidt.cpp">Jen-Schmidt.cpp</a></dt><dd>Prints a trace of the chain decomposition and the cycle classification.</dd><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Check-Jen.cpp">Check-Jen.cpp</a></dt><dd>Companion Schmidt driver with trace output suppressed by default.</dd><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Project_Report.pdf">Project_Report.pdf</a></dt><dd>Joint project report and attribution for the two methods.</dd></dl>
+          <h2>Code and files</h2>
+          <dl class="file-guide">
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Tarzan-articulation-point-Biconnected-Components.cpp">Tarzan-articulation-point-Biconnected-Components.cpp</a></dt><dd>Tarjan DFS and block output.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Tarzan-articulation-point-Biconnected-Components-vertex.cpp">Tarzan-articulation-point-Biconnected-Components-vertex.cpp</a></dt><dd>Companion Tarjan vertex-set driver.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Jen-Schmidt.cpp">Jen-Schmidt.cpp</a></dt><dd>Schmidt chain trace and cycle summary.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Check-Jen.cpp">Check-Jen.cpp</a></dt><dd>Schmidt driver with trace disabled.</dd></div>
+            <div><dt><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Project_Report.pdf">Project_Report.pdf</a></dt><dd>Joint report and author credits.</dd></div>
+          </dl>
         </section>
         <section id="worked-example" class="technical-section example">
-          <h2>Two triangles joined by a bridge</h2>
-          <p>Save the six-vertex graph below as graph.txt. With GNU C++, compile the Tarjan source with g++ -std=c++17 Tarzan-articulation-point-Biconnected-Components.cpp -o blocks, then run ./blocks &lt; graph.txt. Compile Jen-Schmidt.cpp the same way to compare its chain trace.</p>
+          <h2>Two triangles and a bridge</h2>
+          <p>Compile both drivers with <code>g++ -std=c++17</code> and pass this edge list on stdin.</p>
           <pre tabindex="0"><code>6 7
 1 2
 2 3
@@ -103,31 +75,23 @@
 4 5
 5 6
 6 4</code></pre>
-          <p><strong>Result.</strong> The Tarjan driver printed 4 5 6, 3 4, and 1 2 3, followed by a count of 3. Schmidt printed the chains 1–3–2–1 and 4–6–5–4 and reported multiple blocks. Its trace leaves the bridge 3–4 implicit.</p>
-          <p class="provenance">Compiled and ran both original C++ files on this synthetic graph. Also checked the one-triangle-and-tail control described above.</p>
+          <p>Tarjan prints {4, 5, 6}, {3, 4}, and {1, 2, 3}. Schmidt prints chains 1–3–2–1 and 4–6–5–4, then reports multiple blocks.</p>
+          <p class="provenance">Executed both original C++ drivers on this graph.</p>
         </section>
         <section id="engineering-decisions" class="technical-section">
           <h2>Design decisions</h2>
-          <div class="decision">
-            <h3>One edge stack and a set of endpoints</h3>
-            <p>The stack allows a block to be collected during DFS unwinding. The set gives a compact, sorted vertex list for the block.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> The output loses edge identity and incurs ordered-set work beyond the low-value traversal.</p>
-          </div>
-          <div class="decision">
-            <h3>Print each chain before the summary</h3>
-            <p>An explicit chain makes it possible to trace the implementation from its DFS parent map.</p>
-            <p class="tradeoff"><strong>Trade-off.</strong> The printed cycle summary alone cannot certify biconnectivity on all input graphs.</p>
+          <ul>
+            <li><strong>Edge stack and endpoint set.</strong> The stack collects blocks during DFS. The set sorts the vertices. <span class="tradeoff">Sorted vertex sets lose edge identity.</span></li>
+            <li><strong>Chain trace and cycle summary.</strong> Chains expose cycles in the DFS trace. <span class="tradeoff">On a triangle with a tail, Schmidt reports one block. Tarjan also prints the bridge.</span></li>
+          </ul>
+          <div id="known-limits" class="known-limits">
+            <h3>Limits</h3>
+            <ul><li>Recursive DFS assumes a simple graph with valid endpoints.</li>
+<li>Schmidt starts at vertex 1 and skips classification at zero cycles.</li></ul>
           </div>
         </section>
-        <section id="known-limits" class="technical-section">
-          <h2>Known limits</h2>
-          <ul><li>Both code paths use recursive DFS, so call-stack depth depends on the graph.</li>
-<li>Neither driver validates arbitrary endpoint values. Keep the declared graph size and one-based vertex IDs consistent.</li>
-<li>The named methods have formal correctness results. The demonstration validates the repository programs only for the tested fixtures and exposes the Schmidt driver&#x27;s narrower output contract.</li></ul>
-        </section>
-          <section class="challenge">
-            <h2>Try it</h2>
-            <h3>Find the fragile crossings</h3>
+          <details>
+            <summary>Try it · Find the fragile crossings</summary>
             <p>Draw triangles A–B–C–A and C–D–E–C, then add the single edge E–F. Which vertices are articulation points? Which edges are bridges?</p>
             <ol><li>Remove C and trace the components that remain.</li>
 <li>Put C back, remove E, and check whether F still has any path to the triangles.</li>
@@ -136,17 +100,12 @@
               <summary>Reveal the worked answer</summary>
               <p>C and E are the articulation points. E–F is the only bridge. Every edge in either triangle has a second route around its cycle. If F and its incident edge are removed entirely, the remaining graph still has C as an articulation point while having no bridges.</p>
             </details>
-          </section>
+          </details>
         </div>
       <aside class="article-aside" aria-label="Sources and credits">
-        <nav aria-label="On this page" class="article-outline">
-          <h2>On this page</h2>
-          <ul role="list"><li><a href="#how-it-works">How it works</a></li><li><a href="#execution-flow">Read one graph, then compare the two outputs</a></li><li><a href="#files">Code and file guide</a></li><li><a href="#worked-example">Two triangles joined by a bridge</a></li><li><a href="#engineering-decisions">Design decisions</a></li><li><a href="#known-limits">Known limits</a></li></ul>
-        </nav>
         <section>
           <h2>Sources</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis">GitHub repository</a></li>
-<li><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Project_Report.pdf">Venkatachalam and Mehan, project report</a></li>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis/blob/main/Project_Report.pdf">Venkatachalam and Mehan, project report</a></li>
 <li><a href="https://homepages.gac.edu/~sskulrat/Courses/2023F-375/lectures/depth_first_search_and_linear_graph_algorithms.pdf">Tarjan, Depth-First Search and Linear Graph Algorithms (1972)</a></li>
 <li><a href="https://arxiv.org/abs/1209.0700">Jens M. Schmidt, A Simple Test on 2-Vertex- and 2-Edge-Connectivity</a></li></ul>
         </section>
