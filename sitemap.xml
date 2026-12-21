@@ -9,7 +9,6 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-systems/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/compilers/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/dsa2023/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/operating-systems-and-networks/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/optimisation-methods/</loc></url>
@@ -18,7 +17,6 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/amigos/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-mst/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/lezhell/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/try-it/</loc></url>
@@ -26,8 +24,6 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-systems/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/try-it/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/compilers/how-it-works/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/compilers/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/dsa2023/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/dsa2023/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/operating-systems-and-networks/how-it-works/</loc></url>
@@ -44,12 +40,11 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-mst/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/lezhell/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/lezhell/try-it/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/how-it-works/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/play/</loc></url>
+  <url><loc>https://lokeshvenkatachalam.github.io/projects/racket-x86-compiler/</loc></url>
 </urlset>

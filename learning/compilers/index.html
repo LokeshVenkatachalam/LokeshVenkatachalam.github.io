@@ -3,85 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="This course follows how a compiler turns short programs into instructions a computer can execute.">
-  <meta name="color-scheme" content="dark light">
-  <title>Compilers | Lokesh Venkatachalam</title>
-  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/compilers/">
-  <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/learning/learning.css">
-  <script src="/learning/section-links.js" defer></script>
+  <title>Racket to x86-64 Compiler | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/projects/racket-x86-compiler/">
+  <noscript><meta http-equiv="refresh" content="0;url=/projects/racket-x86-compiler/#coursework"></noscript>
 </head>
-<body class="learning-page">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap">
-      <a class="site-name" href="/">Lokesh Venkatachalam</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/">About</a>
-        <a href="/background/">Background</a>
-        <a href="/education/">Education</a>
-        <a href="/publications/">Publications</a>
-        <a href="/projects/">Projects</a>
-        <a href="/learning/" aria-current="location">Learning</a>
-        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
-      </nav>
-      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-  </header>
-  <main id="content" class="wrap" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Collection navigation">
-      <a href="/learning/">Courses &amp; Projects</a>
-      <span aria-hidden="true"> / </span>
-      <a href="/learning/#courses">Courses</a>
-    </nav>
-    <article>
-      <header class="article-heading">
-        <h1>Compilers</h1>
-        <p class="lede">This course follows how a compiler turns short programs into instructions a computer can execute.</p>
-      </header>
-      <nav class="project-nav" aria-label="Pages for Compilers">
-        <ul role="list">
-          <li><a href="/learning/compilers/" aria-current="page">Overview</a></li>
-          <li><a href="/learning/compilers/how-it-works/">How it works</a></li>
-          <li><a href="/learning/compilers/try-it/">Try it</a></li>
-        </ul>
-        <a href="https://github.com/LokeshVenkatachalam/Compilers">Private GitHub repository</a>
-      </nav>
-
-      <div class="article-layout">
-        <div class="article-copy overview-copy">
-          <p>Imagine a loop that counts to three. A compiler can break it into steps that start at zero, check the number, add one, and return the result. The coursework shows how to lay out those steps and track the values the program needs to remember.</p>
-          <p class="reader-next"><a href="/learning/compilers/try-it/">Trace a counter loop →</a></p>
-        </div>
-      <aside class="article-aside" aria-label="Sources and credits">
-        <section>
-          <h2>Sources</h2>
-          <ul role="list"><li><a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Essentials of Compilation</a></li>
-<li><a href="https://iucompilercourse.github.io/IU-Fall-2023/">Indiana University compiler course materials</a></li>
-<li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">Related Racket-to-x86 project</a></li></ul>
-        </section>
-        <section>
-          <h2>Credits</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Compiler coursework and project co-contributor</span></li><li><a href="https://github.com/harsha20032020">Nemani Harsha Vardhan</a><span class="role">Compiler coursework and project co-contributor</span></li><li><a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Jeremy G. Siek</a><span class="role">Author of the referenced Essentials of Compilation text</span></li></ul>
-        </section>
-        <section>
-          <h2>Related pages</h2>
-          <ul role="list"><li><a href="/learning/racket-x86-compiler/">Racket to x86-64 Compiler</a></li></ul>
-        </section>
-      </aside>
-      </div>
-    </article>
-  </main>
-  <footer class="collection-footer wrap">
-    <span>Lokesh Venkatachalam</span>
-    <nav class="footer-links" aria-label="More from Lokesh">
-      <a href="/">Portfolio</a>
-      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
-    </nav>
-  </footer>
+<body>
+  <p>Racket to x86-64 Compiler moved to Projects. <a id="new-location" href="/projects/racket-x86-compiler/#coursework">Open the new page</a>.</p>
+  <script>
+    const destination = new URL(document.getElementById('new-location').href);
+    destination.search = location.search;
+    const anchors = new Map(Object.entries({"#how-it-works": "#coursework", "#execution-flow": "#coursework", "#files": "#sources", "#engineering-decisions": "#pipeline", "#known-limits": "#results", "#worked-example": "#coursework"}));
+    if (anchors.has(location.hash)) destination.hash = anchors.get(location.hash);
+    location.replace(destination.href);
+  </script>
 </body>
 </html>

@@ -1,0 +1,73 @@
+.compiler-project {
+  --stage-rule: light-dark(#bdccd5, #49627c);
+  --stage-front: light-dark(#eaf2ef, #1d3836);
+  --stage-middle: light-dark(#edf0f9, #27354e);
+  --stage-back: light-dark(#f3edf7, #382a48);
+  --stage-native: light-dark(#f6efdb, #3c3323);
+}
+.compiler-project .compiler-jump {
+  margin-top: 1.05rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--rule);
+}
+.compiler-content { max-width: 66rem; padding-top: 1.5rem; }
+.compiler-content > section { margin-top: 1.75rem; }
+.compiler-content > section:first-child { margin-top: 0; }
+.compiler-content .stage-flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.15rem;
+  padding: 0;
+  margin: .85rem 0 0;
+  list-style: none;
+}
+.compiler-content .stage-flow > li {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: .8rem;
+  border: 1px solid var(--stage-rule);
+  border-radius: .55rem;
+  background: var(--stage-front);
+}
+.compiler-content .stage-flow > li:nth-child(3) { background: var(--stage-middle); }
+.compiler-content .stage-flow > li:nth-child(4) { background: var(--stage-back); }
+.compiler-content .stage-flow > li:last-child { background: var(--stage-native); }
+.compiler-content .stage-flow > li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  inset-inline-start: calc(100% + .12rem);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--quiet);
+}
+.compiler-content .stage-flow strong { display: block; line-height: 1.25; }
+.compiler-content .stage-flow span { display: block; margin-top: .35rem; font-size: .88rem; }
+.compiler-results { margin: .65rem 0 0; }
+.compiler-results > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: .25rem .9rem;
+  border-top: 1px solid var(--rule);
+  padding: .6rem 0;
+}
+.compiler-results dt { font-weight: 650; }
+.compiler-results dd { margin: 0; }
+.compiler-content .assignment { margin: 0; padding: .65rem 0; }
+.compiler-content .assignment div { max-width: 49rem; }
+.compiler-content .recording { margin-top: .9rem; }
+.compiler-content .compiler-credits a { text-decoration: underline; text-underline-offset: .15em; }
+
+@media (max-width: 51rem) {
+  .compiler-content .stage-flow { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .compiler-content .stage-flow > li:not(:last-child)::after {
+    content: "↓";
+    inset-inline-start: 50%;
+    top: calc(100% - .24rem);
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 35rem) {
+  .compiler-results > div { grid-template-columns: minmax(0, 1fr); }
+}

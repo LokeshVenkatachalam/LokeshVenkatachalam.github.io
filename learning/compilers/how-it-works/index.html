@@ -3,96 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The coursework starts with Racket exercises that solve problems by breaking them into smaller pieces. It then builds a compiler for changing variables, loops, and vectors, which hold values in numbered slots. The loop version includes stages for choosing and fixing processor instructions. The current vector version stops after it works out which values are still needed.">
-  <meta name="color-scheme" content="dark light">
-  <title>Compilers · How it works | Lokesh Venkatachalam</title>
-  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/compilers/how-it-works/">
-  <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/learning/learning.css">
+  <title>Racket to x86-64 Compiler | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/projects/racket-x86-compiler/">
+  <noscript><meta http-equiv="refresh" content="0;url=/projects/racket-x86-compiler/#coursework"></noscript>
 </head>
-<body class="learning-page">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap">
-      <a class="site-name" href="/">Lokesh Venkatachalam</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/">About</a>
-        <a href="/background/">Background</a>
-        <a href="/education/">Education</a>
-        <a href="/publications/">Publications</a>
-        <a href="/projects/">Projects</a>
-        <a href="/learning/" aria-current="location">Learning</a>
-        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
-      </nav>
-      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-  </header>
-  <main id="content" class="wrap" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Collection navigation">
-      <a href="/learning/">Courses &amp; Projects</a>
-      <span aria-hidden="true"> / </span>
-      <a href="/learning/#courses">Courses</a>
-      <span aria-hidden="true"> / </span>
-      <a href="/learning/compilers/">Compilers</a>
-    </nav>
-    <article>
-      <header class="article-heading">
-        <h1>How it works</h1>
-        <p class="lede">The coursework starts with Racket exercises that solve problems by breaking them into smaller pieces. It then builds a compiler for changing variables, loops, and vectors, which hold values in numbered slots. The loop version includes stages for choosing and fixing processor instructions. The current vector version stops after it works out which values are still needed.</p>
-      </header>
-      <nav class="project-nav" aria-label="Pages for Compilers">
-        <ul role="list">
-          <li><a href="/learning/compilers/">Overview</a></li>
-          <li><a href="/learning/compilers/how-it-works/" aria-current="page">How it works</a></li>
-          <li><a href="/learning/compilers/try-it/">Try it</a></li>
-        </ul>
-        <a href="https://github.com/LokeshVenkatachalam/Compilers">Private GitHub repository</a>
-      </nav>
-      <div class="article-copy reading-column">
-        <section id="how-it-works">
-          <h2>Lowering a mutable loop</h2>
-          <ol id="execution-flow" class="execution-flow">
-            <li><strong>Give variables unique names.</strong> Rename each declaration so it is distinct with <code>uniquify</code>. Find variables that can change with <code>collect-set!</code> and mark the places where they are read with <code>uncover-get!</code>.</li>
-            <li><strong>Lay out the loop.</strong> Give intermediate calculations temporary names with <code>remove-complex-opera*</code>. With <code>explicate_effect</code>, split the loop into a condition check, a body that returns to the check, and an exit.</li>
-            <li><strong>Keep track of needed values.</strong> Use <code>analyze_dataflow</code> to trace which values later instructions still need. Repeat until those lists stop changing. The loop compiler uses them to decide which values can share a register, a small storage slot in the processor.</li>
-          </ol>
-        </section>
-        <section id="engineering-decisions">
-          <h2>Design decisions</h2>
-          <ul>
-            <li><strong>Separate AST stages.</strong> Each pass has a smaller grammar and can be tested at its interpreter boundary. <span class="tradeoff">New constructs can affect several passes.</span></li>
-            <li><strong>Explicit blocks.</strong> Successor edges make liveness analysis possible. <span class="tradeoff">Every nested branch needs consistent labels and joins.</span></li>
-          </ul>
-        </section>
-        <section id="files">
-          <h2>Code and files</h2>
-          <dl class="file-guide">
-            <div><dt><code>Assignment-1/</code></dt><dd>Structural recursion, list grouping, and tests.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/compiler.rkt</code></dt><dd>Active vector pass table.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/LwhileCompile.rkt</code></dt><dd>While lowering, liveness, and backend.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/DebugL1Run-Tests.rkt</code></dt><dd>While interpreter tests.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/run-tests.rkt</code></dt><dd>Vector test driver.</dd></div>
-            <div><dt><code>compilers-s24-racket-x86-contract-violation/utilities.rkt</code></dt><dd>Shared AST types and test harness.</dd></div>
-          </dl>
-        </section>
-        <section id="known-limits">
-          <h2>Limits</h2>
-          <ul><li>The inspected vector pass table stops before register allocation and native code generation.</li></ul>
-        </section>
-        <p class="reader-next"><a href="/learning/compilers/try-it/">Follow the example →</a></p>
-      </div>
-    </article>
-  </main>
-  <footer class="collection-footer wrap">
-    <span>Lokesh Venkatachalam</span>
-    <nav class="footer-links" aria-label="More from Lokesh">
-      <a href="/">Portfolio</a>
-      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
-    </nav>
-  </footer>
+<body>
+  <p>Racket to x86-64 Compiler moved to Projects. <a id="new-location" href="/projects/racket-x86-compiler/#coursework">Open the new page</a>.</p>
+  <script>
+    const destination = new URL(document.getElementById('new-location').href);
+    destination.search = location.search;
+    const anchors = new Map(Object.entries({"#how-it-works": "#coursework", "#execution-flow": "#coursework", "#files": "#sources", "#engineering-decisions": "#pipeline", "#known-limits": "#results", "#worked-example": "#coursework"}));
+    if (anchors.has(location.hash)) destination.hash = anchors.get(location.hash);
+    location.replace(destination.href);
+  </script>
 </body>
 </html>
