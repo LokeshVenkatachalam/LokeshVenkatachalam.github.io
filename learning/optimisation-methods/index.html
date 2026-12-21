@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore numerical optimisation through the step-size decision. This spring 2024 course archive brings together Python implementations, comparisons of line-search methods, and convergence plots.">
+  <meta name="color-scheme" content="dark light">
+  <title>Optimisation Methods | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/optimisation-methods/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Optimisation Methods</h1>
+        <p class="lede">Explore numerical optimisation through the step-size decision. This spring 2024 course archive brings together Python implementations, comparisons of line-search methods, and convergence plots.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Gradient descent</li>
+<li>Backtracking and bisection</li>
+<li>Convergence diagnostics</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>The next point depends on two choices</h2>
+          <p>A line-search method takes a direction p and tries a positive step length t. The gradient describes local slopes, so its negative is a descent direction wherever the gradient is nonzero. The best practical step length depends on how rapidly the slope changes along that direction.</p>
+          <ul><li>The directional derivative ∇f(x)·p predicts the first-order change per unit step.</li>
+<li>A small step often lowers the objective slowly. An overambitious step can jump across the minimum and raise it.</li>
+<li>Starting points on different sides of a narrow valley can produce very different paths to the same minimum.</li></ul>
+        </section>
+        <section>
+          <h2>Two ways to select a step</h2>
+          <p>Armijo backtracking starts with a trial step and shrinks it until the objective decreases enough relative to the derivative at the starting point. Bisection can instead search for a stationary point along a line when the directional derivative is continuous and its sign change is bracketed.</p>
+          <ul><li>For backtracking, count every trial objective evaluation. A successful step can require several attempts.</li>
+<li>For bisection, maintain the two ends of the sign bracket and halve the interval on each iteration.</li>
+<li>A derivative root yields a line minimum when the derivative crosses from negative to positive. A convex line restriction gives that implication throughout the bracket.</li></ul>
+        </section>
+        <section>
+          <h2>Read the convergence plots together</h2>
+          <p>The archive includes both objective-value and gradient-norm plots. An objective history records progress toward a lower value. A gradient-norm history measures proximity to first-order stationarity, which can occur at a saddle point on a nonconvex landscape.</p>
+          <ul><li>Compare methods from the same starting points and use the same stopping rule.</li>
+<li>Record iteration count and work per iteration. Function and gradient evaluations may have different costs.</li>
+<li>Look for sensitivity to initialisation before generalising from any one trajectory.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>The step that overshoots</h3>
+            <p>Start at x = 7 on f(x) = (x − 3)² / 2. Try a gradient step of length 2, then halve the length if it fails the Armijo test with c = 1/4. Which step is accepted?</p>
+            <ol><li>Evaluate f(7) and the derivative there to obtain the direction p = −f′(7).</li>
+<li>Test whether f(7 + tp) ≤ f(7) + ct f′(7)p at t = 2.</li>
+<li>Halve t and evaluate the same condition again.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The initial objective is 8 and p = −4. Step 2 lands at −1, where the objective is 8 and the Armijo upper bound is 0. Step 1 lands at 3, where the objective is 0 and the upper bound is 4. The first accepted step has length 1.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Optimisation-Methods">Private GitHub repository</a></li>
+<li><a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=471">Boyd and Vandenberghe, Convex Optimization, chapter 9</a></li>
+<li><a href="https://see.stanford.edu/Course/EE364A/76">Stanford EE364A, methods for unconstrained minimisation</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Repository author and numerical experiments</span></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

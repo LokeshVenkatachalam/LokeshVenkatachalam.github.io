@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Spring 2022 coursework on designing algorithms that hold up in practice. The notes connect graph structure, data movement, and measurement, with a project that compares approaches to biconnectivity.">
+  <meta name="color-scheme" content="dark light">
+  <title>Introduction to Algorithm Engineering | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/introduction-to-algorithm-engineering/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Introduction to Algorithm Engineering</h1>
+        <p class="lede">Spring 2022 coursework on designing algorithms that hold up in practice. The notes connect graph structure, data movement, and measurement, with a project that compares approaches to biconnectivity.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Graph connectivity</li>
+<li>Cache locality</li>
+<li>Experimental evaluation</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>When the memory layout changes the race</h2>
+          <p>The course outline pairs cache-aware and cache-oblivious algorithms with blocked matrix multiplication and sorting. Two implementations can perform the same arithmetic and still spend very different amounts of time waiting for data.</p>
+          <ul><li>Blocking reuses a tile while its rows and columns are close to the processor.</li>
+<li>A recursive decomposition can create smaller working sets without naming a cache size.</li>
+<li>Measure several input sizes so a cache boundary has a chance to show up in the results.</li></ul>
+        </section>
+        <section>
+          <h2>Find the fragile part of a graph</h2>
+          <p>The biconnectivity and ear-decomposition notes ask how a graph stays connected after a failure. An articulation vertex changes the connectivity of a graph when removed. Finding one requires looking beyond the degree of an individual vertex.</p>
+          <ul><li>Contrast the removal of a single vertex with the removal of a bridge edge.</li>
+<li>Trace a depth-first search and track where a subtree can reach an ancestor.</li>
+<li>Use the linked BCC project to connect the definitions to actual implementations.</li></ul>
+        </section>
+        <section>
+          <h2>Choose what to preserve</h2>
+          <p>The notes on all-pairs shortest paths and the outline&#x27;s treatment of graph spanners offer two ways to think about distance. All-pairs shortest paths computes distances, while a spanner retains a sparse set of edges under a bound on distance distortion.</p>
+          <ul><li>State the input and weight assumptions before selecting a shortest-path algorithm.</li>
+<li>For a spanner, assess both the edge count and the stretch guarantee.</li>
+<li>Include a correctness check and an explicit baseline with each timing comparison.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>The one-line cache challenge</h3>
+            <p>Scan every entry of a 4 × 4 matrix. It is stored in row-major order, with each row occupying one aligned cache line. The toy cache is initially empty and holds only one line. How many misses does each traversal incur?</p>
+            <ol><li>Walk across each row before starting the next one. Count a miss when the requested row differs from the cached row.</li>
+<li>Walk down each column before starting the next one. Count misses using the same rule.</li>
+<li>Compare the traversals, which both read all 16 entries exactly once.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The row scan misses four times, once per row. The column scan misses 16 times because every access changes rows. A cache that can hold all four lines would miss only four times in either order in this model.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering">GitHub repository</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Class%20Notes/High-level-course-structure.md">Course outline and topic list</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Class%20Notes/Biconnected.md">Biconnectivity notes</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/blob/main/Class%20Notes/All-Pairs-Shortest-path.md">All-pairs shortest path notes</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/BCC-Algorithm-Analysis">BCC Algorithm Analysis project</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Coursework repository and project contributor</span></li><li><a href="https://www.iiit.ac.in/faculty/kishore-kothapalli/">Kishore Kothapalli</a><span class="role">Course instructor, credited in the repository</span></li><li><a href="https://github.com/LokeshVenkatachalam/Introduction-To-Algorithm-Engineering/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/bcc-algorithm-analysis/">Biconnected Components Algorithm Analysis</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A prototype Linux shell in C that makes process mechanics visible. Its built-ins and job-control modules show why an interactive shell has to manage its own state while also coordinating child programs.">
+  <meta name="color-scheme" content="dark light">
+  <title>LEZHELL | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/lezhell/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>LEZHELL</h1>
+        <p class="lede">A prototype Linux shell in C that makes process mechanics visible. Its built-ins and job-control modules show why an interactive shell has to manage its own state while also coordinating child programs.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Process lifecycle</li>
+<li>Shell built-ins</li>
+<li>Job control</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>Which process owns the directory?</h2>
+          <p>The dispatcher separates built-in commands such as cd and pwd from external programs. A working directory is process state. A cd built-in can update the shell’s directory for future commands because it runs in the shell process. A directory change confined to a child disappears from the user’s perspective when that child finishes.</p>
+          <ul><li>Compare the dispatcher in lezhell.c with the built-in command modules.</li>
+<li>Model the current directory as part of the shell’s state diagram.</li>
+<li>Compare a change to the current directory with an external command that only reads it.</li></ul>
+        </section>
+        <section>
+          <h2>Follow a job through its lifecycle</h2>
+          <p>LEZHELL has modules for listing and moving jobs between foreground and background. A shell’s job table connects user-facing job identifiers with process state. The shell can remain responsive while a background job runs, and it can collect child status when the child stops or exits.</p>
+          <ul><li>Draw running, stopped, and finished as separate job states.</li>
+<li>Explain which state transitions should give the prompt back to the user.</li>
+<li>Read the waitpid manual to see which child status changes a parent can observe.</li></ul>
+        </section>
+        <section>
+          <h2>Sketch a two-command pipeline</h2>
+          <p>The source detects a pipe token, while the pipeline call in the dispatcher is commented out. A complete pipeline would arrange for the producer’s standard output to reach the consumer’s standard input through a pipe. Learning the descriptor lifecycle explains how a reader can tell that the writer is done.</p>
+          <ul><li>Draw the pipe’s read and write ends and assign one end to each command.</li>
+<li>Follow the extra descriptor copies left in the parent and children after launch.</li>
+<li>Explain why the consumer sees end-of-file only after every copy of the write end closes.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>The directory that would not move</h3>
+            <p>A toy shell starts in /courses. It launches a child to run cd /tmp, waits for that child to exit, and then runs pwd in the shell. Which directory appears?</p>
+            <ol><li>Write down the parent and child working directories immediately after launch.</li>
+<li>Apply the directory change to the child.</li>
+<li>Read pwd from the parent’s state after the child exits.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The shell prints /courses. The child changed its own working directory to /tmp. Run cd directly in the shell process and a subsequent pwd prints /tmp.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/LEZHELL">GitHub repository</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/README.md">LEZHELL project guide</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/LEZHELL/blob/main/lezhell.c#L174">Prototype command dispatcher</a></li>
+<li><a href="https://man7.org/linux/man-pages/man2/pipe.2.html">Linux pipe manual</a></li>
+<li><a href="https://man7.org/linux/man-pages/man2/wait.2.html">Linux waitpid manual</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Repository code contributor</span></li><li><a href="https://github.com/LokeshVenkatachalam/LEZHELL/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/operating-systems-and-networks/">Operating Systems and Networks</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

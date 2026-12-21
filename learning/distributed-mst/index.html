@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An MPI-based Python project that applies the minimum-outgoing-edge idea to build a minimum spanning tree. The fork preserves a useful comparison between fragment merges across processes and a centralized Kruskal baseline.">
+  <meta name="color-scheme" content="dark light">
+  <title>Distributed Minimum Spanning Tree | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/distributed-mst/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Distributed Minimum Spanning Tree</h1>
+        <p class="lede">An MPI-based Python project that applies the minimum-outgoing-edge idea to build a minimum spanning tree. The fork preserves a useful comparison between fragment merges across processes and a centralized Kruskal baseline.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Graph cuts</li>
+<li>Minimum spanning trees</li>
+<li>MPI coordination</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>A safe choice across a cut</h2>
+          <p>Consider a connected, undirected, weighted graph. An MST spans all vertices with minimum total weight. Under distinct weights, the lightest edge across any cut belongs to the unique MST. For a fragment, checking only the edges leaving it turns a global search into a local proposal with a correctness argument.</p>
+          <ul><li>Begin with every vertex in its own fragment.</li>
+<li>List edges with one endpoint in the fragment and one outside it.</li>
+<li>Draw the chosen edge before merging, then redraw the fragment boundary and recompute the next proposal.</li></ul>
+        </section>
+        <section>
+          <h2>From local proposals to agreement</h2>
+          <p>The repository partitions vertex data by MPI rank and uses minimum outgoing edge proposals and merge rounds. Its driver includes barriers and broadcasts while coordinating fragment state. Gallager, Humblet, and Spira’s original algorithm describes an asynchronous message-passing model. The project offers a concrete opportunity to compare those coordination assumptions.</p>
+          <ul><li>Identify which rank owns each vertex before sketching a communication round.</li>
+<li>Track which candidate data crosses rank boundaries and which state a rank can derive locally.</li>
+<li>Observe how fragment membership changes which edges count as outgoing in the next round.</li></ul>
+        </section>
+        <section>
+          <h2>Measure the algorithm and its plumbing</h2>
+          <p>The repository contains a Kruskal driver that can provide an independent serial comparison for small graphs. Check the tree&#x27;s connectivity, edge count, and total weight before comparing elapsed time. MPI communication and input parsing can dominate small runs, which is why rank scaling should be measured on multiple examples.</p>
+          <ul><li>Use the same input graph and compare total weight against the Kruskal result.</li>
+<li>Separate graph loading, computation, and communication when interpreting timings.</li>
+<li>Test a graph where several fragment proposals identify the same edge and count each selected edge once.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>Connect four weather stations</h3>
+            <p>For an undirected network with AB = 1, BC = 2, CD = 3, AC = 4, and AD = 6, imagine the forest already contains fragments {A,B} and {C,D}. Which edge can join the fragments, and what is the resulting tree weight?</p>
+            <ol><li>List only edges crossing the boundary between the two fragments.</li>
+<li>Choose the lightest crossing edge.</li>
+<li>Add its weight to the weights of the two edges already kept.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The crossing edges are BC, AC, and AD. Pick BC at weight 2. The tree contains AB, BC, and CD, with total weight 6. The cut property justifies BC, and the result connects four vertices with three edges.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Distributed-MST">GitHub repository</a></li>
+<li><a href="https://github.com/Aditya-Harikrish/Distributed-MST">Upstream repository and MPI invocation</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/main.py">MPI fragment and merge driver</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/blob/main/src/KruskalsAlgorithm.py">Repository Kruskal baseline</a></li>
+<li><a href="https://courses.csail.mit.edu/6.852/05/papers/p66-gallager.pdf">Original Gallager–Humblet–Spira paper</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/Aditya-Harikrish">Aditya Harikrish</a><span class="role">Upstream repository author credited by GitHub</span></li><li><a href="https://courses.csail.mit.edu/6.852/05/papers/p66-gallager.pdf">R. G. Gallager, P. A. Humblet, and P. M. Spira</a><span class="role">Authors of the original distributed MST algorithm</span></li><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Owner of the linked GitHub fork</span></li><li><a href="https://github.com/LokeshVenkatachalam/Distributed-MST/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/distributed-systems/">Distributed Systems</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

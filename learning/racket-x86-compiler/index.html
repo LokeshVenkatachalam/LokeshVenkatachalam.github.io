@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A course implementation that follows a subset of Racket down to x86-64 assembly through a sequence of compiler passes. Repository interpreters, tests, and documentation make the intermediate representations concrete enough to verify one transformation at a time.">
+  <meta name="color-scheme" content="dark light">
+  <title>Racket to x86-64 Compiler | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Racket to x86-64 Compiler</h1>
+        <p class="lede">A course implementation that follows a subset of Racket down to x86-64 assembly through a sequence of compiler passes. Repository interpreters, tests, and documentation make the intermediate representations concrete enough to verify one transformation at a time.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Intermediate representations</li>
+<li>Liveness and allocation</li>
+<li>Compiler testing</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>One transformation per pass</h2>
+          <p>The repository includes passes for unique binding names, simpler operands, explicit control, and instruction selection. Each transformation makes one constraint explicit for the next stage. For example, giving two shadowing bindings different internal names makes later analysis independent of their shared spelling.</p>
+          <ul><li>Start with a two-binding program to trace name resolution through the uniquify pass.</li>
+<li>Isolate a nested computation in a temporary so the next representation can refer to a simple operand.</li>
+<li>Sketch branch targets as named blocks before mapping the computation to machine-like instructions.</li></ul>
+        </section>
+        <section>
+          <h2>Which values are still needed?</h2>
+          <p>Liveness asks whether a stored value may be read before it is overwritten. The repository includes liveness and interference analysis components. When two values must coexist, an allocator must give them different storage locations. When live ranges do not overlap, a register can often be reused.</p>
+          <ul><li>Walk backward through a single basic block and mark values needed by later instructions.</li>
+<li>Add an interference edge when two values require distinct homes.</li>
+<li>Consider what the compiler must do when more values are live than there are usable registers.</li></ul>
+        </section>
+        <section>
+          <h2>Check semantics at more than one level</h2>
+          <p>The student kit includes interpreters for several representations and a C runtime linked to generated assembly. Early tests can compare pass outputs with interpreter behavior. Tests of assembled programs can expose calling-convention, register, and runtime mistakes that interpretation alone may miss.</p>
+          <ul><li>Use a small test that exercises one representation invariant at a time.</li>
+<li>Add a case with branches or shadowing that distinguishes two plausible implementations.</li>
+<li>Trace a failing whole-program test backward until you find the first representation with the wrong behavior.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>Two registers, three names</h3>
+            <p>A straight-line program assigns a = 4, b = 6, then c = a + b, and returns c + b. You have two registers and an addition instruction that can write its result back to one of its inputs.</p>
+            <ol><li>List the values still needed just before c is computed.</li>
+<li>List the values still needed just after c is computed.</li>
+<li>Assign the three names to two registers and check the return value.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>Before the addition, a and b are live. Afterward, c and b are live. Keep b in the second register and reuse a’s register for c when the addition finishes reading a. No stack spill is needed, and the return value is 16.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">GitHub repository</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/tree/master/Documentation">Project documentation</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/compiler.rkt">Compiler passes in Racket</a></li>
+<li><a href="https://github.com/IUCompilerCourse/public-student-support-code">IU Compiler Course public student support code</a></li>
+<li><a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Essentials of Compilation, Racket edition</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Repository owner and code contributor</span></li><li><a href="https://github.com/harsha20032020">Nemani Harsha Vardhan</a><span class="role">Code contributor recorded in the repository history</span></li><li><a href="https://github.com/IUCompilerCourse/public-student-support-code">IU Compiler Course</a><span class="role">Upstream student support code and license attribution</span></li><li><a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Jeremy G. Siek</a><span class="role">Author of the underlying compiler textbook</span></li><li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/compilers/">Compilers</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

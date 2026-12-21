@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A study guide based on the architecture repository&#x27;s assignment themes. Follow an instruction through the performance model, then account for the extra cycles a program spends waiting for memory.">
+  <meta name="color-scheme" content="dark light">
+  <title>Advanced Computer Architecture | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/advanced-computer-architecture/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Advanced Computer Architecture</h1>
+        <p class="lede">A study guide based on the architecture repository&#x27;s assignment themes. Follow an instruction through the performance model, then account for the extra cycles a program spends waiting for memory.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Instruction count</li>
+<li>Cycles per instruction</li>
+<li>Cache misses</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>Account for the clock</h2>
+          <p>The assignment connects instructions, memory, and cycles per instruction. CPU time can be factored into instruction count × average cycles per instruction × cycle time. The factorization keeps a change in workload separate from a change in processor behavior.</p>
+          <ul><li>Express cycle time in seconds before multiplying.</li>
+<li>Compute average CPI from total cycles and instruction count when both are available.</li>
+<li>For comparisons, keep the work and the measurement boundary explicit.</li></ul>
+        </section>
+        <section>
+          <h2>Follow a memory access</h2>
+          <p>The memory hierarchy exploits two kinds of locality. Keeping recently accessed data nearby can reward reuse, while fetching neighboring addresses together can reward sequential access. A cache can save cycles only when the access pattern lets it do so.</p>
+          <ul><li>Temporal locality is reuse of a recently accessed location.</li>
+<li>Spatial locality is access to locations near one another.</li>
+<li>Convert misses per thousand instructions to misses per instruction before computing their CPI cost.</li></ul>
+        </section>
+        <section>
+          <h2>Test the assumptions in a cost model</h2>
+          <p>A simple model charges a fixed stall penalty per miss. It gives you a prediction you can check, and makes its omissions visible. Modern processors can overlap some misses with other work, which changes how much of that latency appears in the elapsed time.</p>
+          <ul><li>Distinguish a miss rate per access from a miss count per instruction.</li>
+<li>Write down whether penalties are assumed to overlap.</li>
+<li>Use the same clock frequency when converting a ratio of CPIs into a speedup.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>The forty-cycle detour</h3>
+            <p>A toy CPU has a base CPI of 1. A workload has 30 cache misses per 1,000 instructions at 40 extra cycles each. A new layout halves the miss count. Assume equal instruction counts and clock frequencies, and no overlap between penalties.</p>
+            <ol><li>Compute the original extra cycles per instruction.</li>
+<li>Compute the new CPI with 15 misses per 1,000 instructions.</li>
+<li>Divide the old runtime by the new runtime under the model.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>Original CPI is 1 + 0.03 × 40 = 2.2. New CPI is 1 + 0.015 × 40 = 1.6. With the same number of instructions and seconds per cycle, the model predicts a 1.375× speedup.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Advanced-Computer-Architecture">Private GitHub repository</a></li>
+<li><a href="https://computationstructures.org/lectures/caches/caches.html">Computation Structures on the memory hierarchy</a></li>
+<li><a href="https://computationstructures.org/lectures/performance/performance.html">Computation Structures on performance measures</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Coursework repository contributor</span></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

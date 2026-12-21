@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Course notes, research write-ups, and software projects, with worked exercises for exploring the ideas behind each repository.">
+  <meta name="color-scheme" content="dark light">
+  <title>Courses &amp; Projects | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+  <script src="/learning/filter.js" defer></script>
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="page">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Courses &amp; Projects</h1>
+        <p class="lede">Course notes, research write-ups, and software projects, with worked exercises for exploring the ideas behind each repository.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span class="beam" style="--x:15%;--y:59%;--length:29.03%;--angle:-54.15deg"></span><span class="beam" style="--x:15%;--y:59%;--length:29.45%;--angle:23.54deg"></span><span class="beam" style="--x:32%;--y:27%;--length:36.68%;--angle:74.18deg"></span><span class="beam" style="--x:32%;--y:27%;--length:27.31%;--angle:36.33deg"></span><span class="beam" style="--x:42%;--y:75%;--length:22.57%;--angle:-57.88deg"></span><span class="beam" style="--x:54%;--y:49%;--length:27.25%;--angle:-54.05deg"></span><span class="beam" style="--x:54%;--y:49%;--length:30.31%;--angle:-16.92deg"></span><span class="beam" style="--x:54%;--y:49%;--length:31.36%;--angle:42.83deg"></span><span class="beam" style="--x:70%;--y:19%;--length:18.55%;--angle:45.51deg"></span><span class="beam" style="--x:83%;--y:37%;--length:30.74%;--angle:101.26deg"></span><span class="vertex" style="--x:15%;--y:59%"></span><span class="vertex emphasis" style="--x:32%;--y:27%"></span><span class="vertex" style="--x:42%;--y:75%"></span><span class="vertex emphasis" style="--x:54%;--y:49%"></span><span class="vertex" style="--x:70%;--y:19%"></span><span class="vertex" style="--x:83%;--y:37%"></span><span class="vertex emphasis" style="--x:77%;--y:78%"></span></div>
+    </section>
+    <div class="catalogue-tools">
+      <nav class="jump-links" aria-label="Collection sections">
+        <a href="#courses">Courses</a>
+        <a href="#projects">Projects &amp; research</a>
+      </nav>
+      <div class="filter" hidden>
+        <label for="page-filter">Find a page</label>
+        <input type="search" id="page-filter" placeholder="Try graph algorithms">
+      </div>
+    </div>
+    <p class="result-note" role="status"></p>
+    <section class="catalogue-group" id="courses" aria-labelledby="courses-title">
+      <h2 id="courses-title">Courses</h2>
+      <div class="cards">
+        <article class="entry-card" data-repository="Introduction-To-Algorithm-Engineering">
+          <h3><a href="/learning/introduction-to-algorithm-engineering/">Introduction to Algorithm Engineering</a></h3>
+          <p>Spring 2022 coursework on designing algorithms that hold up in practice. The notes connect graph structure, data movement, and measurement, with a project that compares approaches to biconnectivity.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Graph connectivity</li>
+<li>Cache locality</li>
+<li>Experimental evaluation</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Distirubuted-Systems">
+          <h3><a href="/learning/distributed-systems/">Distributed Systems</a></h3>
+          <p>Monsoon 2022 systems labs in C++ and MPI. Start with ranks that can identify themselves, split a numerical approximation across processes, and examine what it costs to reunite their partial results.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>MPI ranks</li>
+<li>Collective communication</li>
+<li>Parallel performance</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Advanced-Computer-Architecture">
+          <h3><a href="/learning/advanced-computer-architecture/">Advanced Computer Architecture</a></h3>
+          <p>A study guide based on the architecture repository&#x27;s assignment themes. Follow an instruction through the performance model, then account for the extra cycles a program spends waiting for memory.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Instruction count</li>
+<li>Cycles per instruction</li>
+<li>Cache misses</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Compilers">
+          <h3><a href="/learning/compilers/">Compilers</a></h3>
+          <p>A Racket-to-x86 compiler course workspace. Name binding, control flow, and live values gradually become concrete enough for machine instructions and a runtime to work together.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Intermediate representations</li>
+<li>Register allocation</li>
+<li>Compiler testing</li></ul>
+        </article>
+        <article class="entry-card" data-repository="DSA2023">
+          <h3><a href="/learning/dsa2023/">Data Structures and Algorithms 2023</a></h3>
+          <p>A practice guide based on a C coursework repository with an assignment and a binary-search-tree lab. Follow one ordering invariant from an interface into a search, then see what an unfortunate insertion order does to performance.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Binary search trees</li>
+<li>C interfaces</li>
+<li>Complexity and edge cases</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Operating-Systems-and-Networks">
+          <h3><a href="/learning/operating-systems-and-networks/">Operating Systems and Networks</a></h3>
+          <p>Follow a byte from a C program to a file or a network stream. The repository&#x27;s systems programming work provides a starting point for exploring descriptors, buffered I/O, and the boundary between an operating system and an application.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Systems programming in C</li>
+<li>File and stream I/O</li>
+<li>TCP message framing</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Optimisation-Methods">
+          <h3><a href="/learning/optimisation-methods/">Optimisation Methods</a></h3>
+          <p>Explore numerical optimisation through the step-size decision. This spring 2024 course archive brings together Python implementations, comparisons of line-search methods, and convergence plots.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Gradient descent</li>
+<li>Backtracking and bisection</li>
+<li>Convergence diagnostics</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Computer-Vision">
+          <h3><a href="/learning/computer-vision/">Computer Vision</a></h3>
+          <p>Follow the path from captured frames to geometric measurements and object detections. The course repository includes image and video experiments, camera geometry work, and notebooks for training and evaluating vision models.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Image and video pipelines</li>
+<li>Camera calibration</li>
+<li>Detection evaluation</li></ul>
+        </article>
+      </div>
+    </section>
+    <section class="catalogue-group" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects &amp; research</h2>
+      <div class="cards">
+        <article class="entry-card" data-repository="BCC-Algorithm-Analysis">
+          <h3><a href="/learning/bcc-algorithm-analysis/">Biconnected Components Algorithm Analysis</a></h3>
+          <p>Which parts of a graph stay connected when a vertex or edge fails? This spring 2022 project compares Tarjan&#x27;s depth-first search approach with Jens M. Schmidt&#x27;s chain decomposition, with C++ implementations and a joint report.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Articulation points and bridges</li>
+<li>DFS discovery times and low values</li>
+<li>Chain decomposition</li></ul>
+        </article>
+        <article class="entry-card" data-repository="amigos">
+          <h3><a href="/learning/amigos/">Amigos</a></h3>
+          <p>A C terminal application for exploring friendship networks. The project pairs a score-based path for new users with a graph traversal for users who already have connections, so it makes a compact case study in building a recommender from ordinary data structures.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Graph traversal</li>
+<li>AVL trees</li>
+<li>Recommendation design</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Clash-of-Clans-Terminal-Version">
+          <h3><a href="/learning/clash-of-clans-terminal-version/">Clash of Clans Terminal Version</a></h3>
+          <p>A Python course project that turns a terminal into a grid-based simulation. Its game loop, entity classes, and recorded input offer a practical way to learn how small simulations update state and what it takes to replay them reliably.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Simulation loops</li>
+<li>Object design</li>
+<li>Replay testing</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Distributed-MST">
+          <h3><a href="/learning/distributed-mst/">Distributed Minimum Spanning Tree</a></h3>
+          <p>An MPI-based Python project that applies the minimum-outgoing-edge idea to build a minimum spanning tree. The fork preserves a useful comparison between fragment merges across processes and a centralized Kruskal baseline.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Graph cuts</li>
+<li>Minimum spanning trees</li>
+<li>MPI coordination</li></ul>
+        </article>
+        <article class="entry-card" data-repository="LEZHELL">
+          <h3><a href="/learning/lezhell/">LEZHELL</a></h3>
+          <p>A prototype Linux shell in C that makes process mechanics visible. Its built-ins and job-control modules show why an interactive shell has to manage its own state while also coordinating child programs.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Process lifecycle</li>
+<li>Shell built-ins</li>
+<li>Job control</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Racket-x86-compiler">
+          <h3><a href="/learning/racket-x86-compiler/">Racket to x86-64 Compiler</a></h3>
+          <p>A course implementation that follows a subset of Racket down to x86-64 assembly through a sequence of compiler passes. Repository interpreters, tests, and documentation make the intermediate representations concrete enough to verify one transformation at a time.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Intermediate representations</li>
+<li>Liveness and allocation</li>
+<li>Compiler testing</li></ul>
+        </article>
+        <article class="entry-card" data-repository="Tarjan-Vishkin">
+          <h3><a href="/learning/tarjan-vishkin/">Tarjan–Vishkin Biconnectivity</a></h3>
+          <p>A C++ exploration of biconnected components in undirected graphs. It follows the Tarjan–Vishkin idea of deriving an auxiliary graph from a spanning forest and using edge relationships to reason about blocks.</p>
+          <ul class="topics" aria-label="Topics" role="list"><li>Biconnected blocks</li>
+<li>Spanning forests</li>
+<li>Disjoint sets</li></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

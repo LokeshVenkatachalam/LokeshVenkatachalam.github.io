@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practice guide based on a C coursework repository with an assignment and a binary-search-tree lab. Follow one ordering invariant from an interface into a search, then see what an unfortunate insertion order does to performance.">
+  <meta name="color-scheme" content="dark light">
+  <title>Data Structures and Algorithms 2023 | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/dsa2023/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Data Structures and Algorithms 2023</h1>
+        <p class="lede">A practice guide based on a C coursework repository with an assignment and a binary-search-tree lab. Follow one ordering invariant from an interface into a search, then see what an unfortunate insertion order does to performance.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Binary search trees</li>
+<li>C interfaces</li>
+<li>Complexity and edge cases</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>Put the invariant in words</h2>
+          <p>The binary-search-tree lab provides a starting point for reasoning about recursive structures. With distinct keys, each node has smaller values in its left subtree and larger values in its right subtree. This invariant permits a search to discard one entire branch after each comparison.</p>
+          <ul><li>State a duplicate-key policy before writing insertion.</li>
+<li>Define what happens when a search reaches an empty child.</li>
+<li>Use an inorder traversal to check the ordering of all keys in a test tree.</li></ul>
+        </section>
+        <section>
+          <h2>Separate the interface from its implementation</h2>
+          <p>The repository includes a C assignment split across a header, implementation file, and entry point. This separation is a useful pattern for a tree library. Callers can work with a small set of operations while the implementation manages nodes and storage locally.</p>
+          <ul><li>Put declarations and ownership expectations in the public header.</li>
+<li>Keep node allocation and cleanup consistent across success and failure cases.</li>
+<li>Build small input cases that exercise each operation in isolation.</li></ul>
+        </section>
+        <section>
+          <h2>Let the tree shape explain the cost</h2>
+          <p>The cost of a tree search is proportional to the length of the path it traverses. Short paths allow quick lookups. Monotonic insertion into an ordinary unbalanced search tree can leave only one branch at each node and turn a search into a linear walk.</p>
+          <ul><li>Compare a balanced insertion order with a sorted order on the same set of keys.</li>
+<li>Count comparisons on a lookup for a key that is present and a key that is absent.</li>
+<li>Report the height or shape of your input tree alongside the observations.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>Take the short branch</h3>
+            <p>Insert 8, 3, 10, 1, 6, 14, 4, 7, 13 into an empty binary search tree. Pretend each key is a room number and you can follow only one sign at each junction.</p>
+            <ol><li>Draw the tree, sending smaller values left and larger values right.</li>
+<li>List the keys you compare on the way to finding 7.</li>
+<li>Reinsert the same keys in increasing order and count the comparisons to find 7.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The first tree compares 8, 3, 6, and 7 for four comparisons. Inserting in increasing order creates a rightward chain. The lookup visits 1, 3, 4, 6, and 7 for five comparisons.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/DSA2023">Private GitHub repository</a></li>
+<li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/">MIT OpenCourseWare introduction to algorithms</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Coursework repository contributor</span></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/amigos/">Amigos</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

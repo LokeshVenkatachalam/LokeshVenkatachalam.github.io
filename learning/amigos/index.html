@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A C terminal application for exploring friendship networks. The project pairs a score-based path for new users with a graph traversal for users who already have connections, so it makes a compact case study in building a recommender from ordinary data structures.">
+  <meta name="color-scheme" content="dark light">
+  <title>Amigos | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/amigos/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Amigos</h1>
+        <p class="lede">A C terminal application for exploring friendship networks. The project pairs a score-based path for new users with a graph traversal for users who already have connections, so it makes a compact case study in building a recommender from ordinary data structures.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Graph traversal</li>
+<li>AVL trees</li>
+<li>Recommendation design</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>How a friendship fits in memory</h2>
+          <p>Model each user as a vertex and each mutual friendship as an undirected edge. The source stores friendship lists in AVL trees, which gives a user&#x27;s neighbor set an ordered representation and logarithmic lookup in the size of that list. The application can then reuse the same records for lookups, menu interactions, and graph exploration.</p>
+          <ul><li>Read the C header to find the user, network, tree, and queue types.</li>
+<li>Trace a membership lookup in the friendship list module, then compare it with scanning a plain list.</li>
+<li>Draw reciprocal neighbor entries for a tiny undirected graph and see how one conceptual edge appears in two lists.</li></ul>
+        </section>
+        <section>
+          <h2>Two ways to meet somebody new</h2>
+          <p>A user with no links cannot start a social-graph search. Amigos uses a score-based recommendation path for a new user. For an existing user it queues known friends, visits neighboring users, and excludes the user and their existing friends from the suggestions. Graph reachability gives the application an interpretable starting point for candidate generation.</p>
+          <ul><li>Compare the project’s two recommendation functions and note what data each one needs.</li>
+<li>Label a candidate with its first discovery depth to explain why it appeared.</li>
+<li>Pick a deterministic tie-breaker if you want two runs with the same graph to yield the same order.</li></ul>
+        </section>
+        <section>
+          <h2>Design an evaluation you can explain</h2>
+          <p>On a synthetic network, hide a few friendships and ask whether the first few suggestions recover them. Run the experiment separately for sparse and dense neighborhoods. A held-out linkage test measures recovery of observable edges. A separate user study would be needed to assess whether people find the suggestions helpful.</p>
+          <ul><li>Compare a breadth-first shortlist with a shared-neighbor baseline.</li>
+<li>Record precision at k together with candidate coverage across users.</li>
+<li>Use the report and Graphviz workflow to compare your hand-drawn network with a generated picture.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>The potluck introduction</h3>
+            <p>In a toy friendship graph, Asha knows Bo and Celia. Bo knows Dani, and Celia knows Dani and Eli. Suggest people at exactly two hops from Asha, then rank them by the number of mutual friends.</p>
+            <ol><li>Start with Asha’s direct neighbors.</li>
+<li>Take one more step from each neighbor, dropping Asha and her current friends.</li>
+<li>Count the distinct first-hop friends through whom each candidate is reached.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>Dani ranks first with two mutual friends, Bo and Celia. Eli ranks second with one, Celia. Two paths to Dani produce one candidate. This shared-neighbor score is the exercise’s rule. The repository supplies the graph-traversal case study.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/amigos">GitHub repository</a></li>
+<li><a href="https://github.com/freyam/amigos/blob/main/README.md">Amigos project overview and original acknowledgments</a></li>
+<li><a href="https://github.com/freyam/amigos/blob/main/src/data-structures-and-algorithms-report.pdf">Project report on data structures and algorithms</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/amigos.c#L608">C recommendation routines</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/amigos/blob/main/utils/friendlist.c">C friendship lists and AVL operations</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/freyam">Freyam Mehta</a><span class="role">Upstream repository owner and project contributor</span></li><li><a href="https://github.com/lezirtin">Lokesh Venkatachalam (@lezirtin)</a><span class="role">Project contributor under the account recorded in GitHub history</span></li><li><a href="https://github.com/freyam/amigos/blob/main/README.md">Sujit Gujar and Ravi Kiran S</a><span class="role">IIIT Hyderabad course instructors credited by the team</span></li><li><a href="https://github.com/freyam/amigos/blob/main/README.md">Dixit Garg</a><span class="role">Acknowledged for help in the original README</span></li><li><a href="https://github.com/LokeshVenkatachalam/amigos/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/dsa2023/">Data Structures and Algorithms 2023</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

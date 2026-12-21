@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A C++ exploration of biconnected components in undirected graphs. It follows the Tarjan–Vishkin idea of deriving an auxiliary graph from a spanning forest and using edge relationships to reason about blocks.">
+  <meta name="color-scheme" content="dark light">
+  <title>Tarjan–Vishkin Biconnectivity | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Tarjan–Vishkin Biconnectivity</h1>
+        <p class="lede">A C++ exploration of biconnected components in undirected graphs. It follows the Tarjan–Vishkin idea of deriving an auxiliary graph from a spanning forest and using edge relationships to reason about blocks.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Biconnected blocks</li>
+<li>Spanning forests</li>
+<li>Disjoint sets</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>Find the vertices a network depends on</h2>
+          <p>An articulation vertex is one whose removal increases the number of connected components. Biconnected blocks capture regions that stay internally connected after losing a single vertex, with bridges treated as their own edge blocks. Separate blocks can share an articulation vertex. This makes the blocks useful for explaining which parts of a graph depend on the same point of failure.</p>
+          <ul><li>Begin with an undirected graph and identify cycles on paper.</li>
+<li>Remove one vertex at a time and mark where the number of components increases.</li>
+<li>Record blocks as edge sets so a shared articulation vertex can appear in more than one block.</li></ul>
+        </section>
+        <section>
+          <h2>Turn edge relationships into components</h2>
+          <p>The repository reads edges into undirected adjacency lists, performs depth-first traversal, and computes discovery times along with low and high reachability values and subtree sizes. The auxiliary-graph function relates original edges and joins some of their representatives with disjoint sets. The entry point constructs these structures without a reporting step for the final groups.</p>
+          <ul><li>Trace discovery order and parent edges on a four-vertex example.</li>
+<li>Mark the links induced between original edges when the auxiliary graph is built.</li>
+<li>List the original edges by disjoint-set representative and compare the grouping with a hand trace.</li></ul>
+        </section>
+        <section>
+          <h2>Read the parallel result in its own model</h2>
+          <p>Tarjan and Vishkin analyze a logarithmic-time parallel algorithm in a shared-memory PRAM model. The C++ project uses a sequential depth-first traversal to explore the auxiliary-graph construction. It is a bridge between the proof idea and a small executable representation of the data structures.</p>
+          <ul><li>Compare the steps of the C++ DFS with the paper’s use of a spanning tree.</li>
+<li>Separate the work performed from the depth of a dependency chain when reading a parallel bound.</li>
+<li>Check a cycle, a path, and a pair of cycles sharing one vertex before trying a large graph.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>The footpath that joins two cycles</h3>
+            <p>A park has triangles ABC, BCD, and DEF. The first two share the edge BC, and the last shares only junction D with the rest. How should the path segments be grouped into biconnected blocks?</p>
+            <ol><li>Check whether deleting B or C disconnects A from D in the first two triangles.</li>
+<li>Delete D and find what happens to E and F.</li>
+<li>List the edges in each block and check whether any one edge is a bridge.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The first two triangles form one block {AB, BC, CA, BD, CD}, since A can reach D through B or C. Triangle DEF forms the second block {DE, EF, FD}, with D in both blocks. D is the only articulation vertex. Every edge lies on a cycle, so there are no bridges.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin">GitHub repository</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin.cpp">C++ implementation</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/blob/master/Tarjan-Vishkin%20Algorithm.pdf">Repository algorithm notes</a></li>
+<li><a href="https://users.umiacs.umd.edu/~vishkin/TEACHING/ENEE759KS12/TV85.pdf">Original SIAM biconnectivity paper</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">C++ implementation contributor</span></li><li><a href="https://users.umiacs.umd.edu/~vishkin/TEACHING/ENEE759KS12/TV85.pdf">Robert E. Tarjan and Uzi Vishkin</a><span class="role">Authors of the published parallel biconnectivity algorithm</span></li><li><a href="https://github.com/LokeshVenkatachalam/Tarjan-Vishkin/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/bcc-algorithm-analysis/">Biconnected Components Algorithm Analysis</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

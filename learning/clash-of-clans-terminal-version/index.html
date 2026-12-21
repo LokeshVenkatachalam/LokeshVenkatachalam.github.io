@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Python course project that turns a terminal into a grid-based simulation. Its game loop, entity classes, and recorded input offer a practical way to learn how small simulations update state and what it takes to replay them reliably.">
+  <meta name="color-scheme" content="dark light">
+  <title>Clash of Clans Terminal Version | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#projects">Projects &amp; research</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Clash of Clans Terminal Version</h1>
+        <p class="lede">A Python course project that turns a terminal into a grid-based simulation. Its game loop, entity classes, and recorded input offer a practical way to learn how small simulations update state and what it takes to replay them reliably.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Simulation loops</li>
+<li>Object design</li>
+<li>Replay testing</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>One terminal frame at a time</h2>
+          <p>The project sets up grid-based world state and enters a loop that reads terminal input, updates the simulation, and redraws the display. Separating the logical grid from terminal formatting makes an important distinction visible. A visual refresh can change how a game looks without changing its rules.</p>
+          <ul><li>Follow the board initialization and the transition into the game loop in game.py.</li>
+<li>Draw a data-flow sketch from input to world state to output, with feedback through the next tick.</li>
+<li>Define a stable update order for simultaneous actions so the result can be explained and tested.</li></ul>
+        </section>
+        <section>
+          <h2>Let entities share the small things</h2>
+          <p>The source separates common entity behavior from more specialized Python modules. A base class can describe what every entity exposes, while specialized behavior supplies a distinct move or interaction. Composition is another useful design option when otherwise unrelated entities share a capability.</p>
+          <ul><li>Identify behavior that belongs to the whole game loop before assigning ownership to individual entities.</li>
+<li>Write one invariant for bounds checking, then list the places an entity’s position can change.</li>
+<li>Compare inheritance with giving two entity classes the same movement-policy object.</li></ul>
+        </section>
+        <section>
+          <h2>Make a replay a reproducible experiment</h2>
+          <p>The live entry point writes an input sequence and the replay entry point feeds it into a related loop. Both loops use a wall clock, which makes this project a good prompt to ask what a recording must capture. A deterministic redesign could store the initial state, advance by logical tick, and log the input and random seed needed to reproduce a run.</p>
+          <ul><li>Compare how gameplay and replay acquire input and initialize the grid.</li>
+<li>Compare structured world state after every tick to locate the first replay divergence.</li>
+<li>Distinguish a recorded input sequence from a sequence of complete saved snapshots.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>Dispatch the library cart</h3>
+            <p>For an original 3×3 library simulation, a cart starts at row 0, column 0. Its tick inputs are right, down, wait, right. Which four positions should your replay test expect?</p>
+            <ol><li>Apply one action per tick in the order recorded.</li>
+<li>Interpret wait as a state-preserving action.</li>
+<li>Record the cart’s state after each tick to make the first mismatch identifiable.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The four positions are (0, 1), (1, 1), (1, 1), and (1, 2). An event log can reconstruct them when both runs use the same initial state, coordinate conventions, and transition rules.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/README.md">Course project README</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/game.py">Python game entry point</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/src/gameplay.py#L145">Live gameplay loop</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/replay.py">Python replay entry point</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Course-project code contributor</span></li><li><a href="https://supercell.com/en/games/clashofclans/">Supercell</a><span class="role">Developer of the commercial game referenced by the assignment</span></li><li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/graphs/contributors">Contributor history on GitHub</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>

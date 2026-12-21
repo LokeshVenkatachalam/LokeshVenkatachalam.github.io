@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Racket-to-x86 compiler course workspace. Name binding, control flow, and live values gradually become concrete enough for machine instructions and a runtime to work together.">
+  <meta name="color-scheme" content="dark light">
+  <title>Compilers | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/compilers/">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/learning/learning.css">
+</head>
+<body class="learning-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="site-name" href="/">Lokesh Venkatachalam</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/">About</a>
+        <a href="/background/">Background</a>
+        <a href="/education/">Education</a>
+        <a href="/publications/">Publications</a>
+        <a href="/projects/">Projects</a>
+        <a href="/learning/" aria-current="location">Learning</a>
+        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
+      </nav>
+      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Collection navigation">
+      <a href="/learning/">Courses &amp; Projects</a>
+      <span aria-hidden="true"> / </span>
+      <a href="/learning/#courses">Courses</a>
+    </nav>
+    <article>
+      <header class="article-heading">
+        <h1>Compilers</h1>
+        <p class="lede">A Racket-to-x86 compiler course workspace. Name binding, control flow, and live values gradually become concrete enough for machine instructions and a runtime to work together.</p>
+        <ul class="topics" aria-label="Topics" role="list"><li>Intermediate representations</li>
+<li>Register allocation</li>
+<li>Compiler testing</li></ul>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy">
+        <section>
+          <h2>Make a program easier to translate</h2>
+          <p>The coursework includes Racket source, a compiler test harness, and intermediate pass traces. A compiler pipeline can turn a complex language into a series of simpler representations, giving each pass a small, testable contract.</p>
+          <ul><li>Rename local bindings so that different variables with the same written name are distinguishable.</li>
+<li>Give nested expressions explicit temporary values before selecting machine instructions.</li>
+<li>Express branches in basic blocks with explicit destinations.</li></ul>
+        </section>
+        <section>
+          <h2>Decide what fits in registers</h2>
+          <p>The workspace traces include liveness and register-allocation stages. A value is live at a point if it might be read before being overwritten along a future execution path. If two values are live at the same time, an allocator generally needs distinct storage for them.</p>
+          <ul><li>Observe reads and writes to derive what must be live at each instruction.</li>
+<li>Represent storage conflicts with an interference graph.</li>
+<li>Allow some values to use stack locations when register capacity is limited.</li></ul>
+        </section>
+        <section>
+          <h2>Debug the first pass that drifts</h2>
+          <p>The repository includes language-specific type checkers, a C runtime, and test inputs. Small programs with known results make it possible to identify where an incorrect output starts, especially when an interpreter is available for an intermediate language.</p>
+          <ul><li>Use programs that stress one language feature at a time.</li>
+<li>Check the representations on each side of a pass against its contract.</li>
+<li>Pair successful programs with inputs that should produce a type error.</li></ul>
+        </section>
+          <section class="challenge">
+            <h2>Try it</h2>
+            <h3>Two names called x</h3>
+            <p>Start with outer x = 4. Evaluate (let x = 9 in x + 1) + x, where the inner x is scoped to the parenthesized expression.</p>
+            <ol><li>Draw a boundary around the inner binding&#x27;s scope.</li>
+<li>Rename the two bindings xOuter and xInner, and update each use.</li>
+<li>Evaluate your renamed expression and compare the result.</li></ol>
+            <details>
+              <summary>Reveal the worked answer</summary>
+              <p>The inner addition reads xInner and produces 10. The final addition reads xOuter and adds 4, giving 14. Giving each binding a unique name makes the relationship explicit for later passes.</p>
+            </details>
+          </section>
+        </div>
+      <aside class="article-aside" aria-label="Sources and credits">
+        <section>
+          <h2>Sources</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Compilers">Private GitHub repository</a></li>
+<li><a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Essentials of Compilation</a></li>
+<li><a href="https://iucompilercourse.github.io/IU-Fall-2023/">Indiana University compiler course materials</a></li>
+<li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">Related Racket-to-x86 project</a></li></ul>
+        </section>
+        <section>
+          <h2>Credits</h2>
+          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Compiler coursework and project co-contributor</span></li><li><a href="https://github.com/harsha20032020">Nemani Harsha Vardhan</a><span class="role">Compiler coursework and project co-contributor</span></li><li><a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Jeremy G. Siek</a><span class="role">Author of the referenced Essentials of Compilation text</span></li></ul>
+        </section>
+        <section>
+          <h2>Related pages</h2>
+          <ul role="list"><li><a href="/learning/racket-x86-compiler/">Racket to x86-64 Compiler</a></li></ul>
+        </section>
+      </aside>
+      </div>
+    </article>
+  </main>
+  <footer class="collection-footer wrap">
+    <span>Lokesh Venkatachalam</span>
+    <nav class="footer-links" aria-label="More from Lokesh">
+      <a href="/">Portfolio</a>
+      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
+    </nav>
+  </footer>
+</body>
+</html>
