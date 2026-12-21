@@ -1,0 +1,154 @@
+.learning-page {
+  --game-accent: light-dark(#4e3d91, #d7c8ff);
+  --game-accent-ink: light-dark(#fff, #211941);
+  --game-border: light-dark(#cbd4e4, #445470);
+  --game-controls-surface: light-dark(#eef2fa, #1d293b);
+  --game-key-surface: light-dark(#fbfdff, #27364c);
+}
+.learning-page .project-nav a[aria-current="page"] {
+  border-color: var(--game-accent);
+  background: var(--game-controls-surface);
+  color: var(--game-accent);
+}
+.learning-page .article-heading h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  align-items: start;
+  gap: clamp(1.15rem, 3vw, 2.5rem);
+  padding-top: 1.15rem;
+}
+
+.game-toolbar,
+.hero-buttons,
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.game-toolbar { justify-content: space-between; margin-bottom: .7rem; }
+.game-layout button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-width: 2.7rem;
+  min-height: 2.75rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--game-border);
+  border-radius: .4rem;
+  background: var(--game-key-surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.game-toolbar [data-start-hero] {
+  border-color: var(--game-accent);
+  background: var(--game-accent);
+  color: var(--game-accent-ink);
+}
+.game-layout button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
+.game-layout button:focus-visible { outline: 2px solid var(--game-accent); outline-offset: 3px; }
+.game-layout button:disabled { opacity: .63; cursor: default; }
+.game-layout kbd { font: .9em ui-monospace, Consolas, monospace; }
+
+.game-board {
+  overflow: hidden;
+  border: 1px solid #3e5069;
+  border-radius: .65rem;
+  background: #111c2a;
+  color: #e8eef5;
+}
+
+.board-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: .85rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid #3e5069;
+  padding: .35rem .75rem;
+  background: #1b2a3e;
+  font-size: .9rem;
+}
+.board-status p { margin: 0; }
+.board-status span {
+  flex-shrink: 0;
+  padding: .08rem .4rem;
+  border-radius: .25rem;
+  background: #30425d;
+  color: #e8eef5;
+  font-variant-numeric: tabular-nums;
+}
+.board-status [data-state="playing"] { color: #b4e6d9; }
+.board-status [data-state="error"] { color: #ffb6a7; }
+#game-terminal {
+  box-sizing: border-box;
+  min-height: 18rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: .65rem .5rem;
+  outline: 0;
+}
+#game-terminal > .xterm { width: fit-content; margin-inline: auto; }
+.game-board:focus-within { outline: 2px solid var(--game-accent); outline-offset: 3px; }
+#keyboard-hint { margin-top: .65rem; color: var(--quiet); font-size: .9rem; }
+.learning-page .board-legend { margin-top: .75rem; padding-top: .55rem; font-size: .9rem; }
+.board-legend p { color: var(--quiet); }
+.piece-wall { --piece-color: #8da0b8; }
+.piece-building { --piece-color: #a6c58e; }
+.piece-hero { --piece-color: #d3b6ff; }
+.piece-barbarian { --piece-color: #79bbff; }
+.piece-archer { --piece-color: #68daca; }
+.piece-balloon { --piece-color: #f39fbf; }
+.health-damaged { --piece-color: #f5c46b; }
+.health-critical { --piece-color: #ff8b89; }
+.board-legend kbd,
+.board-legend .health-label {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0 .25rem;
+  border-radius: .22rem;
+  background: var(--piece-color);
+  color: #111c2a;
+  text-align: center;
+  font-weight: 650;
+}
+
+.game-controls {
+  border: 1px solid var(--game-border);
+  border-radius: .65rem;
+  padding: .9rem;
+  background: var(--game-controls-surface);
+}
+.game-controls h2,
+.game-controls h3 { font-family: inherit; letter-spacing: 0; }
+.game-controls h2 { font-size: 1.22rem; }
+.game-controls h3 { margin: .85rem 0 .4rem; font-size: 1.02rem; }
+.game-controls table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.game-controls td,
+.game-controls th { padding: .2rem .2rem .2rem 0; text-align: center; }
+.game-controls th:first-child { text-align: left; }
+.game-controls tbody th::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .32rem;
+  border-radius: 50%;
+  background: var(--piece-color);
+  box-shadow: inset 0 0 0 1px #111c2a55;
+}
+.game-controls thead { color: var(--quiet); }
+.game-controls td button { min-width: 2.75rem; }
+.game-controls .action-buttons { gap: .35rem; }
+
+@media (max-width: 55rem) {
+  .game-layout { grid-template-columns: minmax(0, 1fr); }
+  .game-controls { max-width: 35rem; }
+}

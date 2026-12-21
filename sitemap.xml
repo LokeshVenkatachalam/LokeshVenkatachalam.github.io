@@ -16,7 +16,6 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/computer-vision/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/bcc-algorithm-analysis/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/amigos/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-mst/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/lezhell/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/</loc></url>
@@ -41,8 +40,6 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/computer-vision/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/amigos/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/amigos/try-it/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/how-it-works/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-mst/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/distributed-mst/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/lezhell/how-it-works/</loc></url>
@@ -51,5 +48,8 @@
   <url><loc>https://lokeshvenkatachalam.github.io/learning/racket-x86-compiler/try-it/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/how-it-works/</loc></url>
   <url><loc>https://lokeshvenkatachalam.github.io/learning/tarjan-vishkin/try-it/</loc></url>
-  <url><loc>https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/play/</loc></url>
+  <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/</loc></url>
+  <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/how-it-works/</loc></url>
+  <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/try-it/</loc></url>
+  <url><loc>https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/play/</loc></url>
 </urlset>

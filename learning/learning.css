@@ -41,17 +41,17 @@
 .learning-page .hero {
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, .55fr);
-  gap: clamp(1.75rem, 6vw, 5rem);
-  padding-block: clamp(3.3rem, 8vw, 7rem) clamp(2.5rem, 6vw, 4.5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, .36fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(1.65rem, 3.5vw, 2.75rem);
   border-bottom: 1px solid var(--rule);
 }
-.learning-page .hero h1 { font-size: clamp(3rem, 7.5vw, 6.5rem); }
+.learning-page .hero h1 { font-size: clamp(2.2rem, 4.5vw, 3.35rem); }
 .learning-page .lede {
   color: var(--quiet);
   max-width: 50rem;
-  margin: 1.25rem 0 0;
-  font-size: clamp(1.05rem, 2vw, 1.26rem);
+  margin: .85rem 0 0;
+  font-size: clamp(1rem, 1.6vw, 1.13rem);
 }
 .learning-page .hero-art {
   aspect-ratio: 1.36;
@@ -109,7 +109,7 @@
 }
 .learning-page .filter input::placeholder { color: var(--quiet); }
 .learning-page .catalogue-group { margin: 3rem 0 0; scroll-margin-top: 1.25rem; }
-.learning-page .catalogue-group h2 { font-size: clamp(1.85rem, 4vw, 2.55rem); }
+.learning-page .catalogue-group h2 { font-size: clamp(1.5rem, 3vw, 1.95rem); }
 .learning-page .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .learning-page .entry-card {
   display: flex;
@@ -122,18 +122,18 @@
 }
 .learning-page .entry-card:hover { border-color: var(--teal); }
 .learning-page [hidden] { display: none; }
-.learning-page .entry-card h3 { font-size: clamp(1.23rem, 2.2vw, 1.6rem); }
+.learning-page .entry-card h3 { font-size: clamp(1.17rem, 1.8vw, 1.4rem); }
 .learning-page .entry-card h3 a:hover { text-decoration: underline; text-underline-offset: .14em; background: transparent; }
 .learning-page .entry-card p { margin: .8rem 0 1.1rem; color: var(--quiet); }
 .learning-page .topics { gap: .35rem .6rem; margin-top: auto; color: var(--plum); }
 .learning-page .topics li { margin: 0; font-size: .8rem; font-weight: 600; }
 .learning-page .topics li + li::before { content: '·'; padding-inline-end: .55rem; color: var(--quiet); }
 .learning-page .result-note { color: var(--quiet); }
-.learning-page .breadcrumbs { margin-top: 1.5rem; font-size: .9rem; }
+.learning-page .breadcrumbs { margin-top: 1.2rem; font-size: .9rem; }
 .learning-page .breadcrumbs a { text-decoration: underline; text-underline-offset: .2em; }
-.learning-page .article-heading { margin: clamp(1.25rem, 3vw, 2.25rem) 0 0; }
-.learning-page .article-heading h1 { max-width: 24ch; font-size: clamp(2.35rem, 5.5vw, 4.1rem); overflow-wrap: anywhere; }
-.learning-page .article-heading .lede { margin-top: .75rem; }
+.learning-page .article-heading { margin: clamp(1rem, 2.5vw, 1.65rem) 0 0; }
+.learning-page .article-heading h1 { max-width: 32ch; font-size: clamp(1.9rem, 4vw, 2.8rem); overflow-wrap: anywhere; }
+.learning-page .article-heading .lede { margin-top: .6rem; }
 .learning-page .project-nav {
   display: flex;
   flex-wrap: wrap;
@@ -163,7 +163,7 @@
   align-items: start;
   padding-block: 1.65rem 0;
 }
-.learning-page .article-copy h2 { font-size: clamp(1.55rem, 3vw, 1.95rem); margin-bottom: .65rem; }
+.learning-page .article-copy h2 { font-size: clamp(1.35rem, 2.5vw, 1.7rem); margin-bottom: .55rem; }
 .learning-page .article-copy section + section { margin-top: 1.65rem; }
 .learning-page .reading-column { max-width: 46rem; margin-top: 1.65rem; }
 .learning-page .overview-copy > p:first-child { margin: 0; font-size: 1.06rem; }
@@ -178,7 +178,7 @@
 .learning-page summary { width: fit-content; font-weight: 650; color: var(--teal); cursor: pointer; }
 .learning-page details p { margin-top: .75rem; }
 .learning-page .article-aside { border-radius: .65rem; padding: 1.15rem 1.25rem; background: var(--wash); }
-.learning-page .article-aside h2 { font-size: 1.32rem; }
+.learning-page .article-aside h2 { font-size: 1.2rem; }
 .learning-page .article-aside ul, .learning-page .article-aside p { font-size: .93rem; }
 .learning-page .article-aside li + li { margin-top: .48rem; }
 .learning-page .article-aside section + section { margin-top: 1.5rem; }

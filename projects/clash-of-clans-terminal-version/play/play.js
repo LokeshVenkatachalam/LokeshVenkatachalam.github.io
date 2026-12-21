@@ -23,6 +23,11 @@
   const columns = 42;
   const rows = 24;
   const font = 'Consolas, Menlo, Monaco, "Liberation Mono", monospace';
+  const cellPalette = {
+    W: { 32: 90 },
+    A: { 34: 36, 94: 96 },
+    o: { 34: 37, 94: 97 },
+  };
   let state = 'ready';
   let terminal;
   let worker;
@@ -48,11 +53,21 @@
     connection.terminate();
   }
 
+  function colorFrame(text) {
+    // Colorama emits a foreground code, an intensity code, and one glyph per occupied cell.
+    return text.replace(/\x1b\[(31|32|33|34|94)m\x1b\[([12])m([ABCHTWZo])(?=\x1b\[0m)/g,
+      (cell, foreground, intensity, glyph) => {
+        const color = cellPalette[glyph]?.[foreground] ?? foreground;
+        const weight = intensity === '1' ? '1;' : '';
+        return '\x1b[' + weight + color + 'm' + glyph;
+      });
+  }
+
   function receiveMessage(connection, { data }) {
     if (connection !== worker) return;
     if (data.type === 'frame') {
       if (state !== 'playing') return;
-      terminal.write(data.text);
+      terminal.write(colorFrame(data.text));
       if (level && Number.isInteger(data.level)) {
         const label = `Level ${data.level} of 3`;
         if (level.textContent !== label) level.textContent = label;
@@ -99,18 +114,23 @@
       fontFamily: font,
       fontSize: 14,
       theme: {
-        background: '#101820',
-        foreground: '#f0f3f5',
-        green: '#79e0a6',
-        brightGreen: '#9af3bc',
-        yellow: '#f1cf75',
-        brightYellow: '#ffe69a',
-        blue: '#81b1ff',
-        brightBlue: '#a5d6ff',
-        red: '#ff8686',
-        brightRed: '#ffa6a1',
-        magenta: '#e8a9ff',
-        brightMagenta: '#f6caff',
+        background: '#111c2a',
+        foreground: '#e8eef5',
+        brightBlack: '#8da0b8',
+        green: '#a6c58e',
+        brightGreen: '#c5e1a8',
+        yellow: '#f5c46b',
+        brightYellow: '#ffdb93',
+        blue: '#79bbff',
+        brightBlue: '#c3e3ff',
+        red: '#ff8b89',
+        brightRed: '#ffb3a5',
+        magenta: '#d3b6ff',
+        brightMagenta: '#d3b6ff',
+        cyan: '#68daca',
+        brightCyan: '#bcf4e9',
+        white: '#f39fbf',
+        brightWhite: '#ffd8e7',
       },
     });
     display.open(board);

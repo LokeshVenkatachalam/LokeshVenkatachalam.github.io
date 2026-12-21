@@ -3,121 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Deploy your hero and troops. Destroy the town hall, huts, and defences to clear each of the three villages.">
-  <meta name="color-scheme" content="dark light">
-  <title>Clash of Clans Terminal Version · Play in browser | Lokesh Venkatachalam</title>
-  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/learning/clash-of-clans-terminal-version/play/">
-  <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/learning/learning.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css" integrity="sha384-8Xk9wy/gzEDUKrXtrmCFa2bBuK3BpjpDuL/p0SeKQX19Khl/M+lHOgD/CyYf7efP" crossorigin="anonymous">
-  <link rel="stylesheet" href="./play.css">
-  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js" integrity="sha384-M169f14mRZOXm3hD/v2Ti0ThIT/RnAQagXA9nlE15yHAtrW19gdePJh/HaTzUOe/" crossorigin="anonymous" defer></script>
-  <script src="./play.js" defer></script>
+  <title>Clash of Clans Terminal Version | Lokesh Venkatachalam</title>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/play/">
+  <noscript><meta http-equiv="refresh" content="0;url=/projects/clash-of-clans-terminal-version/play/"></noscript>
 </head>
-<body class="learning-page">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap">
-      <a class="site-name" href="/">Lokesh Venkatachalam</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/">About</a>
-        <a href="/background/">Background</a>
-        <a href="/education/">Education</a>
-        <a href="/publications/">Publications</a>
-        <a href="/projects/">Projects</a>
-        <a href="/learning/" aria-current="location">Learning</a>
-        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
-      </nav>
-      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-  </header>
-  <main id="content" class="wrap" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Collection navigation">
-      <a href="/learning/">Courses &amp; Projects</a>
-      <span aria-hidden="true"> / </span>
-      <a href="/learning/#projects">Projects &amp; research</a>
-      <span aria-hidden="true"> / </span>
-      <a href="/learning/clash-of-clans-terminal-version/">Clash of Clans Terminal Version</a>
-    </nav>
-    <article>
-      <header class="article-heading">
-        <h1>Play in browser</h1>
-        <p class="lede">Deploy your hero and troops. Destroy the town hall, huts, and defences to clear each of the three villages.</p>
-      </header>
-      <nav class="project-nav" aria-label="Pages for Clash of Clans Terminal Version">
-        <ul role="list">
-          <li><a href="/learning/clash-of-clans-terminal-version/">Overview</a></li>
-          <li><a href="/learning/clash-of-clans-terminal-version/how-it-works/">How it works</a></li>
-          <li><a href="/learning/clash-of-clans-terminal-version/try-it/">Try it</a></li>
-          <li><a href="/learning/clash-of-clans-terminal-version/play/" aria-current="page">Play in browser</a></li>
-        </ul>
-        <a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a>
-      </nav>
-      <noscript><p>Enable JavaScript to play or <a href="/learning/clash-of-clans-terminal-version/#recorded-run">watch the recorded run</a>.</p></noscript>
-      <div class="game-layout">
-        <section class="game-play" aria-label="Game board and hero selection">
-          <div class="game-toolbar">
-            <div class="hero-buttons" role="group" aria-label="Choose a hero">
-              <button type="button" data-start-hero="k">Play as King</button>
-              <button type="button" data-start-hero="q">Play as Queen</button>
-            </div>
-            <button type="button" id="game-stop" disabled>Stop game</button>
-          </div>
-          <div class="game-board">
-            <div class="board-status">
-              <p id="game-status" role="status">Choose a hero to start.</p>
-              <span id="game-level" hidden></span>
-            </div>
-            <div id="game-terminal" role="region" aria-label="Village board" aria-describedby="keyboard-hint" tabindex="0"></div>
-          </div>
-          <p id="keyboard-hint">Focus the board to play with the keyboard, or use the on-screen controls.</p>
-          <details class="board-legend">
-            <summary>Board legend</summary>
-            <p><kbd>K</kbd> King, <kbd>Q</kbd> Queen, <kbd>B</kbd> Barbarian, <kbd>A</kbd> Archer, <kbd>o</kbd> Balloon.</p>
-            <p><kbd>W</kbd> Wall, <kbd>T</kbd> Town hall, <kbd>H</kbd> Hut, <kbd>C</kbd> Cannon, <kbd>Z</kbd> Wizard tower.</p>
-          </details>
-        </section>
-        <section class="game-controls" aria-labelledby="game-controls-title">
-          <h2 id="game-controls-title">Controls</h2>
-          <h3 id="deploy-title">Deploy units</h3>
-          <table aria-labelledby="deploy-title">
-            <thead>
-              <tr><th scope="col">Unit</th><th scope="col">Left</th><th scope="col">Top</th><th scope="col">Right</th></tr>
-            </thead>
-            <tbody>
-                <tr><th scope="row">Hero</th><td><button type="button" data-game-key="j" aria-label="Deploy hero at left (J)" disabled><kbd>J</kbd></button></td><td><button type="button" data-game-key="k" aria-label="Deploy hero at top (K)" disabled><kbd>K</kbd></button></td><td><button type="button" data-game-key="l" aria-label="Deploy hero at right (L)" disabled><kbd>L</kbd></button></td></tr>
-                <tr><th scope="row">Barbarian</th><td><button type="button" data-game-key="i" aria-label="Deploy barbarian at left (I)" disabled><kbd>I</kbd></button></td><td><button type="button" data-game-key="o" aria-label="Deploy barbarian at top (O)" disabled><kbd>O</kbd></button></td><td><button type="button" data-game-key="p" aria-label="Deploy barbarian at right (P)" disabled><kbd>P</kbd></button></td></tr>
-                <tr><th scope="row">Archer</th><td><button type="button" data-game-key="t" aria-label="Deploy archer at left (T)" disabled><kbd>T</kbd></button></td><td><button type="button" data-game-key="y" aria-label="Deploy archer at top (Y)" disabled><kbd>Y</kbd></button></td><td><button type="button" data-game-key="u" aria-label="Deploy archer at right (U)" disabled><kbd>U</kbd></button></td></tr>
-                <tr><th scope="row">Balloon</th><td><button type="button" data-game-key="z" aria-label="Deploy balloon at left (Z)" disabled><kbd>Z</kbd></button></td><td><button type="button" data-game-key="x" aria-label="Deploy balloon at top (X)" disabled><kbd>X</kbd></button></td><td><button type="button" data-game-key="c" aria-label="Deploy balloon at right (C)" disabled><kbd>C</kbd></button></td></tr>
-            </tbody>
-          </table>
-          <h3 id="move-title">Move the hero</h3>
-          <div class="action-buttons" role="group" aria-labelledby="move-title">
-            <button type="button" data-game-key="a" aria-label="Move left (A)" disabled>← <kbd>A</kbd></button>
-            <button type="button" data-game-key="w" aria-label="Move up (W)" disabled>↑ <kbd>W</kbd></button>
-            <button type="button" data-game-key="s" aria-label="Move down (S)" disabled>↓ <kbd>S</kbd></button>
-            <button type="button" data-game-key="d" aria-label="Move right (D)" disabled>→ <kbd>D</kbd></button>
-          </div>
-          <h3 id="attack-title">Attack and spells</h3>
-          <div class="action-buttons" role="group" aria-labelledby="attack-title">
-            <button type="button" data-game-key=" " disabled>Attack <kbd>Space</kbd></button>
-            <button type="button" data-game-key="m" disabled>Rage <kbd>M</kbd></button>
-            <button type="button" data-game-key="n" disabled>Heal <kbd>N</kbd></button>
-          </div>
-        </section>
-      </div>
-    </article>
-  </main>
-  <footer class="collection-footer wrap">
-    <span>Lokesh Venkatachalam</span>
-    <nav class="footer-links" aria-label="More from Lokesh">
-      <a href="/">Portfolio</a>
-      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
-    </nav>
-  </footer>
+<body>
+  <p>Clash of Clans moved to Projects. <a id="new-location" href="/projects/clash-of-clans-terminal-version/play/">Open the new page</a>.</p>
+  <script>
+    const destination = new URL(document.getElementById('new-location').href);
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination.href);
+  </script>
 </body>
 </html>
