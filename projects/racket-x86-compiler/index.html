@@ -3,170 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Six compiler assignments, verified test results, and a recorded Racket-to-x86-64 example.">
-  <meta name="color-scheme" content="dark light">
   <title>Racket to x86-64 Compiler | Lokesh Venkatachalam</title>
-  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/projects/racket-x86-compiler/">
-  <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/learning/learning.css">
-  <link rel="stylesheet" href="/projects/racket-x86-compiler/compiler.css?v=c07f02b037b4">
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/Racket-x86-compiler/">
+  <noscript><meta http-equiv="refresh" content="0;url=https://lokeshvenkatachalam.github.io/Racket-x86-compiler/"></noscript>
 </head>
-<body class="learning-page">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap">
-      <a class="site-name" href="/">Lokesh Venkatachalam</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/">About</a>
-        <a href="/background/">Background</a>
-        <a href="/education/">Education</a>
-        <a href="/publications/">Publications</a>
-        <a href="/projects/" aria-current="location">Projects</a>
-        <a href="/learning/">Learning</a>
-        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
-      </nav>
-      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-  </header>
-  <main id="content" class="wrap" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Collection navigation">
-      <a href="/projects/">Projects</a>
-    </nav>
-    <article class="compiler-project">
-      <header class="article-heading">
-        <h1>Racket to x86-64 Compiler</h1>
-        <nav class="compiler-jump jump-links" aria-label="On this page">
-          <a href="#optimisations">Optimisations</a>
-          <a href="#results">Tests</a>
-          <a href="#pipeline">Pipeline</a>
-          <a href="#coursework">Assignments</a>
-          <a href="#sample">Demo</a>
-        </nav>
-      </header>
-      <div class="article-copy compiler-content">
-        <section id="optimisations">
-          <h2>Optimisations</h2>
-          <ul>
-            <li><strong>Register allocation.</strong> Graph colouring gives values registers when possible and spills the rest to the stack. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/compiler.rkt#L1383">Allocator</a></li>
-            <li><strong>Move removal.</strong> The x86 patcher drops copies such as <code>movq %rax, %rax</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/compiler.rkt#L683">Patcher</a></li>
-            <li><strong>Local cleanup.</strong> Control lowering selects the branch for literal booleans and drops unused pure expressions. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/compiler.rkt#L374-L428">Control lowering</a></li>
-          </ul>
-          <p>One copy-chain test went from <strong>7 to 4 instructions</strong> in the start block and from <strong>4 to 0 local stack accesses</strong>. Both versions returned <code>42</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/182894b/compiler.rkt#L224-L239">Stack homes</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/e731662/compiler.rkt#L575-L660">Register allocation</a></p>
-          <details class="branch-notes">
-            <summary>Branches checked</summary>
-            <ul>
-              <li>Vector and loop pipelines enable allocation and patching. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/tree/0f947fd"><code>master</code></a></li>
-              <li>The integer pipeline enables both passes and ends at patching. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/2f67b85/compiler.rkt#L727"><code>Assignment-4</code></a></li>
-              <li>The default conditional pipeline ends at instruction selection. All 31 fixtures from the alternate integer pipeline matched in a separate native run. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/a0ecb7e/compiler.rkt#L855"><code>till-4.4</code> pass list</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/a0ecb7e/DebugL1Compiler.rkt#L897-L911">Alternate allocator</a></li>
-              <li>The initial branch contains a README and ignore file. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/tree/51773a9"><code>main</code></a></li>
-            </ul>
-            <p>The private archive has one branch. The Classroom mirror adds a feedback snapshot with placeholder renaming.</p>
-            <p><code>atomic-optimization</code> encodes operands. General constant folding and the <code>optimize</code> switch are unwired.</p>
-          </details>
-        </section>
-
-        <section id="results">
-          <h2>What runs</h2>
-          <dl class="compiler-results">
-            <div>
-              <dt>Public compiler</dt>
-              <dd>273 interpreter checks, seven native vector tests, and nine selected loop runs passed. An 800-iteration allocation test gave the wrong native result.</dd>
-            </div>
-            <div>
-              <dt>Private archive</dt>
-              <dd>The native loop returned <code>42</code>. The vector runner fails on missing <code>random_g.rkt</code>. Loading the vector compiler fails on undefined <code>locals-types-Var</code>.</dd>
-            </div>
-          </dl>
-          <details>
-            <summary>Test setup</summary>
-            <p>Racket 8.16 and Zig’s GCC-compatible driver on Ubuntu under WSL. Historical checks skipped the graph library’s unused matrix module. A C driver printed the native return values for those checks and the private loop.</p>
-          </details>
-        </section>
-
-        <section id="pipeline">
-          <h2>Compiler flow</h2>
-          <ol class="stage-flow" role="list">
-            <li><strong>Racket source</strong><span>Check types</span></li>
-            <li><strong>Lower expressions</strong><span>Names, heap, branches</span></li>
-            <li><strong>Select x86</strong><span>Emit instructions</span></li>
-            <li><strong>Optimise and patch</strong><span>Registers, spills, moves</span></li>
-            <li><strong>Run</strong><span>Link the C runtime</span></li>
-          </ol>
-        </section>
-
-<section id="coursework">
-  <h2>Assignments</h2>
-  <details class="assignment">
-    <summary>1. Racket list exercises</summary>
-    <p>Recursive list operations and run-length encoding. <code>(encode '(red red blue blue blue))</code> returns <code>((2 red) (3 blue))</code>. All 312 bundled tests passed.</p>
-  </details>
-  <details class="assignment">
-    <summary>2. Names and evaluation order</summary>
-    <p>Rename bindings, lift nested operands, and lay out control flow. <code>(let ([x 2]) (+ x (let ([x 5]) x)))</code> returns <code>7</code>. The completed checkpoint passed 240 checks. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/b1c8abc1779fd71edef228142ef59bb5fd278195">Checkpoint</a></p>
-  </details>
-  <details class="assignment">
-    <summary>3. Instructions and stack slots</summary>
-    <p>Select x86, assign stack slots, and repair illegal operands. Adding two stack values uses a scratch register. The later checkpoint passed 930 checks and returned <code>42</code> for a native <code>15 + 27</code> sample. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/e731662b3c8d763c3d135c70f84d123195f76d41">Tested checkpoint</a></p>
-  </details>
-  <details class="assignment">
-    <summary>4. Register allocation</summary>
-    <p>Use liveness and graph colouring to assign registers. In <code>(let ([x (read)]) (+ x (read)))</code>, the first input must survive the second call. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/master/Documentation/Assignment-4/README.md">Notes</a></p>
-  </details>
-  <details class="assignment">
-    <summary>5. Branches and mutable loops</summary>
-    <p>Lower short-circuit branches, <code>set!</code>, and loops. The native loop sample sums 1 through 6 and doubles it to <code>42</code>. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/029dbd4">Branches</a> · <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/commit/ea5a637">Loops</a></p>
-  </details>
-  <details class="assignment">
-    <summary>6. Vectors and heap allocation</summary>
-    <p>Check heap space and emit vector loads and stores. The native demo adds the two elements of <code>#(20 22)</code> to return <code>42</code>. <a href="#sample">Demo</a></p>
-  </details>
-</section>
-
-        <section id="sample">
-          <h2>Demo</h2>
-          <figure class="recording" id="compiler-recording">
-            <video controls playsinline preload="metadata" width="1280" height="720" poster="./compiler-demo.png?v=dce329e5b2dd" aria-label="Recorded Racket compiler run">
-              <source src="./compiler-demo.mp4?v=c54bf89e76d0" type="video/mp4">
-              <track kind="captions" src="./compiler-demo.vtt" srclang="en" label="English">
-              <p><a href="./compiler-demo.mp4?v=c54bf89e76d0">Download the compiler demo video</a></p>
-            </video>
-            <figcaption>The compiled vector sample adds <code>20</code> and <code>22</code> and returns <code>42</code>. <a href="./compiler-demo.mp4?v=c54bf89e76d0">Download MP4</a></figcaption>
-          </figure>
-          <details>
-            <summary>Source and commands</summary>
-            <pre tabindex="0"><code>(let ([v (vector 20 22)])
-  (+ (vector-ref v 0) (vector-ref v 1)))</code></pre>
-            <pre tabindex="0"><code>raco pkg install --auto graph-lib rackunit-lib
-make test
-status=0
-./tests/vectors_test_2.out || status=$?
-printf 'Process exit status: %s\n' "$status"</code></pre>
-            <p>The vector uses 24 bytes. Its two elements sit at offsets 8 and 16. <a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler/blob/0f947fd/tests/vectors_test_2.rkt">Sample source</a></p>
-          </details>
-        </section>
-
-        <section id="sources" class="compiler-credits">
-          <h2>Sources and credits</h2>
-          <ul>
-            <li><a href="https://github.com/LokeshVenkatachalam/Racket-x86-compiler">Public compiler</a> · <a href="https://github.com/LokeshVenkatachalam/Compilers">Private course archive</a></li>
-            <li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a> and <a href="https://github.com/harsha20032020">Nemani Harsha Vardhan</a></li>
-            <li><a href="https://github.com/IUCompilerCourse/public-student-support-code">IU student support code</a> · Jeremy G. Siek’s <a href="https://github.com/IUCompilerCourse/Essentials-of-Compilation">Essentials of Compilation</a></li>
-          </ul>
-        </section>
-      </div>
-    </article>
-
-  </main>
-  <footer class="collection-footer wrap">
-    <span>Lokesh Venkatachalam</span>
-    <nav class="footer-links" aria-label="More from Lokesh">
-      <a href="/">Portfolio</a>
-      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
-    </nav>
-  </footer>
+<body>
+  <p>Racket to x86-64 Compiler now has its own project site. <a id="new-location" href="https://lokeshvenkatachalam.github.io/Racket-x86-compiler/">Open the project</a>.</p>
+  <script>
+    const destination = new URL(document.getElementById('new-location').href);
+    destination.search = location.search;
+    const anchors = new Map(Object.entries({"#how-it-works": "#pipeline", "#execution-flow": "#pipeline", "#files": "#sources", "#engineering-decisions": "#optimisations", "#known-limits": "#results", "#worked-example": "#sample"}));
+    if (anchors.has(location.hash)) destination.hash = anchors.get(location.hash);
+    location.replace(destination.href);
+  </script>
 </body>
 </html>

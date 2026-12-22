@@ -3,95 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A student-built terminal game about raiding three defended villages with a hero, ground troops, and balloons.">
-  <meta name="color-scheme" content="dark light">
   <title>Clash of Clans Terminal Version | Lokesh Venkatachalam</title>
-  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/projects/clash-of-clans-terminal-version/">
-  <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/learning/learning.css">
-  <script src="/learning/section-links.js" defer></script>
+  <link rel="canonical" href="https://lokeshvenkatachalam.github.io/Clash-of-Clans-Terminal-Version/">
+  <noscript><meta http-equiv="refresh" content="0;url=https://lokeshvenkatachalam.github.io/Clash-of-Clans-Terminal-Version/"></noscript>
 </head>
-<body class="learning-page">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap">
-      <a class="site-name" href="/">Lokesh Venkatachalam</a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="/">About</a>
-        <a href="/background/">Background</a>
-        <a href="/education/">Education</a>
-        <a href="/publications/">Publications</a>
-        <a href="/projects/" aria-current="location">Projects</a>
-        <a href="/learning/">Learning</a>
-        <a href="/cv.pdf" aria-label="Resume (PDF)">Resume</a>
-      </nav>
-      <div class="theme-choice" role="group" aria-label="Color theme" hidden>
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
-    </div>
-  </header>
-  <main id="content" class="wrap" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Collection navigation">
-      <a href="/projects/">Projects</a>
-    </nav>
-    <article>
-      <header class="article-heading">
-        <h1>Clash of Clans Terminal Version</h1>
-        <p class="lede">A student-built terminal game about raiding three defended villages with a hero, ground troops, and balloons.</p>
-      </header>
-      <nav class="project-nav" aria-label="Pages for Clash of Clans Terminal Version">
-        <ul role="list">
-          <li><a href="/projects/clash-of-clans-terminal-version/" aria-current="page">Overview</a></li>
-          <li><a href="/projects/clash-of-clans-terminal-version/how-it-works/">How it works</a></li>
-          <li><a href="/projects/clash-of-clans-terminal-version/try-it/">Try it</a></li>
-          <li><a href="/projects/clash-of-clans-terminal-version/play/">Play in browser</a></li>
-        </ul>
-        <a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version">GitHub repository</a>
-      </nav>
-      <figure class="recording" id="recorded-run">
-        <video controls playsinline preload="metadata" width="1200" height="720" poster="/projects/clash-of-clans-terminal-version/terminal-replay.png" aria-label="Recorded Python terminal gameplay">
-          <source src="/projects/clash-of-clans-terminal-version/terminal-replay.mp4" type="video/mp4">
-          <track kind="captions" src="/projects/clash-of-clans-terminal-version/terminal-replay.vtt" srclang="en" label="English">
-          <p><a href="/projects/clash-of-clans-terminal-version/terminal-replay.mp4">Download the terminal gameplay video</a></p>
-        </video>
-        <figcaption>Recorded in Ubuntu on WSL with the bundled <code>Game_no_2.txt</code> replay at <code>7197b2a</code>. <a href="/projects/clash-of-clans-terminal-version/terminal-replay.mp4">Download MP4</a></figcaption>
-        <details>
-          <summary>Read the visual transcript</summary>
-          <ol><li>The replay selects Queen from the hero menu.</li>
-<li>Barbarians, archers, and balloons advance across the coloured village grid.</li>
-<li>Clearing the first two layouts resets the troop counters and loads new defences.</li>
-<li>The last village falls. The terminal prints <code>YOU WIN</code>.</li></ol>
-        </details>
-      </figure>
-      <div class="article-layout">
-        <div class="article-copy overview-copy">
-          <p>Pick the King or Queen and deploy your troops from the edge of the village. The board updates as units move and defences fire. In the recording, watch the Queen’s team take down the buildings, clear each village, and reach the victory screen.</p>
-          <p class="reader-next"><a href="/projects/clash-of-clans-terminal-version/try-it/">Replay the winning run →</a></p>
-        </div>
-      <aside class="article-aside" aria-label="Sources and credits">
-        <section>
-          <h2>Sources</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/README.md">Course project README</a></li>
-<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/game.py">Python game entry point</a></li>
-<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/src/gameplay.py#L145">Live gameplay loop</a></li>
-<li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/blob/main/replay.py">Python replay entry point</a></li></ul>
-        </section>
-        <section>
-          <h2>Credits</h2>
-          <ul role="list"><li><a href="https://github.com/LokeshVenkatachalam">Lokesh Venkatachalam</a><span class="role">Course-project code contributor</span></li><li><a href="https://supercell.com/en/games/clashofclans/">Supercell</a><span class="role">Developer of the commercial game referenced by the assignment</span></li><li><a href="https://github.com/LokeshVenkatachalam/Clash-of-Clans-Terminal-Version/graphs/contributors">Contributor history on GitHub</a></li></ul>
-        </section>
-      </aside>
-      </div>
-    </article>
-  </main>
-  <footer class="collection-footer wrap">
-    <span>Lokesh Venkatachalam</span>
-    <nav class="footer-links" aria-label="More from Lokesh">
-      <a href="/">Portfolio</a>
-      <a href="https://github.com/LokeshVenkatachalam">GitHub profile</a>
-    </nav>
-  </footer>
+<body>
+  <p>Clash of Clans now has its own project site. <a id="new-location" href="https://lokeshvenkatachalam.github.io/Clash-of-Clans-Terminal-Version/">Open the project</a>.</p>
+  <script>
+    const destination = new URL(document.getElementById('new-location').href);
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination.href);
+  </script>
 </body>
 </html>
