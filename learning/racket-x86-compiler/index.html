@@ -14,6 +14,7 @@
     destination.search = location.search;
     const anchors = new Map(Object.entries({"#how-it-works": "#pipeline", "#execution-flow": "#pipeline", "#files": "#sources", "#engineering-decisions": "#optimisations", "#known-limits": "#results", "#worked-example": "#sample"}));
     if (anchors.has(location.hash)) destination.hash = anchors.get(location.hash);
+    else if (!destination.hash) destination.hash = location.hash;
     location.replace(destination.href);
   </script>
 </body>
